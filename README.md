@@ -34,13 +34,13 @@ jarvis-os/
 
 **Planned runtime split (future phases):**
 
-| Layer | Role |
-|-------|------|
-| **Web client** | Primary Mission Control UI (Vite + React) |
-| **API / gateway** | Auth, integrations, WebSocket hub (Fastify) |
-| **Shared packages** | Design system, types, API client, AI tool schemas |
-| **Edge / kiosk** | Chromium kiosk on Raspberry Pi, systemd-managed |
-| **Data** | Supabase (Postgres, auth, realtime) + integration OAuth stores |
+| Layer               | Role                                                           |
+| ------------------- | -------------------------------------------------------------- |
+| **Web client**      | Primary Mission Control UI (Vite + React)                      |
+| **API / gateway**   | Auth, integrations, WebSocket hub (Fastify)                    |
+| **Shared packages** | Design system, types, API client, AI tool schemas              |
+| **Edge / kiosk**    | Chromium kiosk on Raspberry Pi, systemd-managed                |
+| **Data**            | Supabase (Postgres, auth, realtime) + integration OAuth stores |
 
 Cross-cutting concerns — environment config, logging, feature flags, and observability — will live in shared packages so every app stays thin and consistent.
 
@@ -48,18 +48,18 @@ Cross-cutting concerns — environment config, logging, feature flags, and obser
 
 ## Planned Tech Stack
 
-| Area | Technology |
-|------|------------|
-| **Monorepo** | pnpm workspaces, Turborepo (planned) |
-| **Language** | TypeScript (strict) |
-| **Web UI** | React, Vite |
-| **API** | Fastify |
-| **Styling** | TBD (design system in `packages/`) |
-| **Database / Auth** | Supabase |
-| **AI** | OpenAI API (+ extensible provider layer) |
-| **Integrations** | Google, Microsoft, Spotify (OAuth) |
-| **Containerization** | Docker Compose (planned) |
-| **CI/CD** | GitHub Actions |
+| Area                 | Technology                               |
+| -------------------- | ---------------------------------------- |
+| **Monorepo**         | pnpm workspaces, Turborepo               |
+| **Language**         | TypeScript (strict)                      |
+| **Web UI**           | React, Vite                              |
+| **API**              | Fastify                                  |
+| **Styling**          | TBD (design system in `packages/`)       |
+| **Database / Auth**  | Supabase                                 |
+| **AI**               | OpenAI API (+ extensible provider layer) |
+| **Integrations**     | Google, Microsoft, Spotify (OAuth)       |
+| **Containerization** | Docker Compose (planned)                 |
+| **CI/CD**            | GitHub Actions                           |
 
 Stack choices are intentional defaults; ADRs in `docs/` will record changes as the system evolves.
 
@@ -67,15 +67,15 @@ Stack choices are intentional defaults; ADRs in `docs/` will record changes as t
 
 ## Repository Layout
 
-| Path | Purpose |
-|------|---------|
-| `apps/` | End-user and operator-facing applications |
-| `packages/` | Reusable libraries consumed by apps |
-| `docs/` | Human-readable project documentation |
-| `prompts/` | Curated, versioned prompts for AI agents and features |
-| `scripts/` | Development and release automation |
-| `docker/` | Local and production container definitions (future) |
-| `.github/` | Workflows, issue templates, and repo policies |
+| Path        | Purpose                                               |
+| ----------- | ----------------------------------------------------- |
+| `apps/`     | End-user and operator-facing applications             |
+| `packages/` | Reusable libraries consumed by apps                   |
+| `docs/`     | Human-readable project documentation                  |
+| `prompts/`  | Curated, versioned prompts for AI agents and features |
+| `scripts/`  | Development and release automation                    |
+| `docker/`   | Local and production container definitions (future)   |
+| `.github/`  | Workflows, issue templates, and repo policies         |
 
 Copy `.env.example` to `.env` at the repo root when applications are added. **Never commit secrets.**
 
@@ -83,13 +83,15 @@ Copy `.env.example` to `.env` at the repo root when applications are added. **Ne
 
 ## Roadmap
 
-### Phase 0 — Foundation *(current)*
+### Phase 0 — Foundation _(current)_
 
 - [x] Monorepo directory structure
 - [x] Workspace manifest (`pnpm-workspace.yaml`)
 - [x] Environment variable template (`.env.example`)
-- [ ] Turborepo pipeline and root `package.json`
-- [ ] Shared TypeScript and ESLint config packages
+- [x] Turborepo pipeline and root `package.json`
+- [x] Shared TypeScript config package (`@jarvis/config`)
+- [x] ESLint (flat config), Prettier, EditorConfig, VS Code settings
+- [x] GitHub Actions CI (lint, typecheck, build)
 
 ### Phase 1 — Core Platform
 
@@ -121,13 +123,32 @@ Copy `.env.example` to `.env` at the repo root when applications are added. **Ne
 
 ## Getting Started
 
-This repository is in **scaffold-only** mode: structure and documentation are in place; applications and dependencies are not yet initialized.
+### Prerequisites
 
-When Phase 0 continues:
+- **Node.js** ≥ 20 (22 recommended)
+- **pnpm** ≥ 10 — enable via Corepack: `corepack enable && corepack prepare pnpm@10.33.3 --activate`
 
-1. Install [pnpm](https://pnpm.io/) (version pinned in future root `package.json`).
-2. Copy environment template: `cp .env.example .env` and fill in values.
-3. Follow setup instructions in `docs/` (to be added).
+### Setup
+
+```bash
+git clone <repository-url>
+cd jarvis-os
+pnpm install
+```
+
+### Development commands
+
+```bash
+pnpm dev          # Start dev watchers (Turbo)
+pnpm build        # Build all packages
+pnpm lint         # Lint all packages
+pnpm typecheck    # Type-check all packages
+pnpm format       # Check formatting
+pnpm format:write # Apply formatting
+pnpm clean        # Remove build artifacts
+```
+
+Copy `.env.example` to `.env` when applications are added. See [`docs/MONOREPO.md`](docs/MONOREPO.md) for the full monorepo guide.
 
 ---
 

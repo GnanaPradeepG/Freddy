@@ -1,0 +1,33 @@
+{
+  "name": "jarvis-os",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI-first Mission Control dashboard — web, Linux, and Raspberry Pi kiosk",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.33.3",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "typecheck": "turbo run typecheck",
+    "clean": "turbo run clean && rm -rf .turbo node_modules/.cache"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.8.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.9.0",
+    "prettier": "^3.9.6",
+    "turbo": "^2.10.8",
+    "@types/node": "^22.19.11",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.66.0"
+  }
+}

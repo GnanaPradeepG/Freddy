@@ -1,0 +1,25 @@
+{
+  "name": "@jarvis/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared types, constants, and utilities for Jarvis OS",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --build tsconfig.build.json",
+    "dev": "tsc --build tsconfig.build.json --watch",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "clean": "rm -rf dist .turbo *.tsbuildinfo"
+  },
+  "devDependencies": {
+    "@jarvis/config": "workspace:*"
+  }
+}

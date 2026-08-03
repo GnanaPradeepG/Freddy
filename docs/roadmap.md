@@ -41,12 +41,19 @@ Monorepo scaffolding and developer experience.
 
 ### Deliverables
 
-- [ ] `apps/web` — Vite + React application scaffold
+- [ ] `apps/dashboard` — Vite + React application scaffold
 - [ ] `packages/ui` — Design system foundation (tokens, glass components, typography)
 - [ ] Mission Control layout shell (empty widget grid)
 - [ ] Clock widget (hardcoded — no backend yet)
 - [ ] Responsive layout (desktop + tablet breakpoints)
 - [ ] Dark theme with glassmorphism aesthetic per [`ui-philosophy.md`](./ui-philosophy.md)
+
+**In progress (shell):**
+
+- [x] `apps/dashboard` — Vite + React shell with centered title
+- [x] `apps/api` — Fastify server with health endpoint
+- [x] `packages/ui`, `packages/shared`, `packages/events` — shared packages
+- [x] `pnpm dev` starts frontend and backend together
 
 ### Exit Criteria
 

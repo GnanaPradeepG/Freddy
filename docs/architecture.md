@@ -72,8 +72,8 @@ Jarvis OS uses **pnpm workspaces** + **Turborepo**. See [`MONOREPO.md`](./MONORE
 ```
 jarvis-os/
 ├── apps/
-│   ├── web/                 # React + Vite Mission Control UI
-│   ├── api/                 # Fastify backend server
+│   ├── dashboard/           # React + Vite Mission Control UI (@jarvis/dashboard)
+│   ├── api/                 # Fastify backend server (@jarvis/api)
 │   └── kiosk/               # Raspberry Pi launcher config (future)
 ├── packages/
 │   ├── config/              # Shared TS/ESLint/Prettier configs (@jarvis/config)
@@ -94,7 +94,7 @@ jarvis-os/
 
 All workspace packages use the `@jarvis/` scope:
 
-- `@jarvis/web` — frontend application
+- `@jarvis/dashboard` — frontend application
 - `@jarvis/api` — backend application
 - `@jarvis/types` — shared contracts
 - `@jarvis/ui` — design system

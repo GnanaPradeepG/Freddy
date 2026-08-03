@@ -36,4 +36,16 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['apps/dashboard/**/*.{ts,tsx}', 'packages/ui/**/*.{ts,tsx}'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
+  {
+    files: ['**/vite.config.ts'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
 );

@@ -6,7 +6,9 @@
 
 ## Architectural Overview
 
-Jarvis OS follows an **event-driven**, **modular service** architecture inside a **pnpm monorepo**. The frontend is a React SPA; the backend is a Fastify API server; persistence uses PostgreSQL. Cross-cutting capabilities — AI, voice, plugins, and widgets — are implemented as **abstraction layers** with swappable providers.
+Jarvis OS follows an **event-driven**, **modular service** architecture inside a **pnpm monorepo**. The frontend is a React SPA that **renders generated workspace frames** — it does not own layout decisions. The backend is a Fastify API server; persistence uses PostgreSQL. Cross-cutting capabilities — **workspace generation**, AI, voice, plugins, and widgets — are implemented as **abstraction layers** with swappable providers.
+
+> **Jarvis OS is an Ambient Operating System, not a dashboard.** The [Layout Engine](./layout-engine.md) decides what appears on screen. Read [`layout-engine.md`](./layout-engine.md) before any UI work.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -56,6 +58,7 @@ Jarvis OS follows an **event-driven**, **modular service** architecture inside a
 
 | Principle                | Implementation                                                                                                                                           |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Generated UI**         | No fixed dashboard — [Workspace Engine](./layout-engine.md) emits `WorkspaceFrame`; React renderer paints it.                                            |
 | **Event-driven**         | Domain events (`calendar.event.started`, `notification.received`) flow through an internal bus. Services react; they are not called directly by UI code. |
 | **Modular services**     | Each domain (calendar, media, AI, voice) is an isolated module with a defined public API.                                                                |
 | **Thin clients**         | React app handles presentation and local state; business logic lives server-side.                                                                        |
@@ -65,7 +68,58 @@ Jarvis OS follows an **event-driven**, **modular service** architecture inside a
 
 ---
 
-## Monorepo Structure
+## Workspace & Layout Engine
+
+The **Workspace Engine** orchestrates dynamic interface generation. It is one of the most critical subsystems in Jarvis OS.
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      WORKSPACE ENGINE                            │
+│  Inputs: Context · Widgets · AI · Preferences · Device · Plugins │
+└────────────────────────────┬────────────────────────────────────┘
+                             │
+     ┌───────────────────────┼───────────────────────┐
+     │                       │                       │
+┌────▼─────┐  ┌──────────────▼────────────┐  ┌──────▼──────┐
+│ Context  │  │     Priority Engine       │  │ AI Layout   │
+│ Engine   │  │  (visibility · size ·     │  │ Planner     │
+│          │  │   refresh scoring)        │  │ (structured │
+└────┬─────┘  └──────────────┬────────────┘  │  decisions) │
+     │                       │               └──────┬──────┘
+     └───────────────────────┼──────────────────────┘
+                             │
+                    ┌────────▼────────┐
+                    │  Layout Engine  │
+                    │  (spatial       │
+                    │   negotiation)  │
+                    └────────┬────────┘
+                             │ WorkspaceFrame
+                    ┌────────▼────────┐
+                    │ React Renderer  │
+                    │ (@jarvis/       │
+                    │  dashboard)     │
+                    └─────────────────┘
+```
+
+### Planned Packages
+
+| Package                     | Responsibility                                                       |
+| --------------------------- | -------------------------------------------------------------------- |
+| `@jarvis/shared`            | `WorkspaceFrame`, `LayoutDecision`, context types (extend over time) |
+| `@jarvis/events`            | Domain events including `context.changed`, `workspace.frame.updated` |
+| Future: `@jarvis/workspace` | Context Engine, Priority Engine, Layout Engine (server-side)         |
+| Future: `@jarvis/ai`        | AI Layout Planner integration (structured output only)               |
+
+Full specification: [`layout-engine.md`](./layout-engine.md)
+
+### Key Rules
+
+1. **AI never generates React components** — only structured `LayoutDecision` JSON.
+2. **Renderer never hardcodes widget positions** — only renders `PlacedWidget` bounds from `WorkspaceFrame`.
+3. **Priority Engine decides what appears**; **Layout Engine decides where**.
+4. **Plugins register metadata and hints** — they do not patch the engine.
+
+---
 
 Jarvis OS uses **pnpm workspaces** + **Turborepo**. See [`MONOREPO.md`](./MONOREPO.md) for tooling details.
 
@@ -77,10 +131,12 @@ jarvis-os/
 │   └── kiosk/               # Raspberry Pi launcher config (future)
 ├── packages/
 │   ├── config/              # Shared TS/ESLint/Prettier configs (@jarvis/config)
-│   ├── ui/                  # Design system components (future)
-│   ├── types/               # Shared TypeScript types and event schemas (future)
+│   ├── ui/                  # Design system — shadcn/ui (@jarvis/ui)
+│   ├── shared/              # Types, constants (@jarvis/shared)
+│   ├── events/              # Domain events (@jarvis/events)
+│   ├── workspace/           # Context, Priority, Layout engines (future)
 │   ├── sdk/                 # Plugin SDK for third-party developers (future)
-│   ├── ai/                  # AI provider abstraction (future)
+│   ├── ai/                  # AI provider + Layout Planner abstraction (future)
 │   └── voice/               # Voice provider abstraction (future)
 ├── docs/                    # ← You are here (source of truth)
 ├── prompts/                 # Versioned AI system prompts
@@ -109,17 +165,19 @@ All workspace packages use the `@jarvis/` scope:
 | **Framework** | React 19+ with TypeScript (strict)                                           |
 | **Bundler**   | Vite                                                                         |
 | **State**     | Server state via TanStack Query; local UI state via Zustand or React context |
-| **Routing**   | React Router (minimal routes — Mission Control is the primary view)          |
+| **Routing**   | React Router (workspace is primary view — no multi-page dashboard chrome)    |
 | **Styling**   | CSS Modules or Tailwind + design tokens from `@jarvis/ui`                    |
 | **Realtime**  | WebSocket connection to API for live widget updates and notifications        |
 
 ### Frontend Responsibilities
 
-- Render Mission Control layout and widgets
-- Handle drag-and-drop layout editing
-- Display AI/voice interaction overlays
-- Subscribe to WebSocket events for live data
-- **Must not** contain business logic, OAuth flows, or direct external API calls
+- **Render** `WorkspaceFrame` produced by the Workspace Engine (via WebSocket or REST)
+- Paint widget content inside engine-assigned bounds (glass chrome from `@jarvis/ui`)
+- Execute `AnimationPlan` transitions (Framer Motion / CSS springs)
+- Display AI/voice interaction overlays on designated surfaces
+- Subscribe to WebSocket events for frame updates and widget data
+- Collect **user overrides** (pin, hide, manual context) and send to API — never decide layout locally
+- **Must not** contain business logic, OAuth flows, direct external API calls, or **hardcoded widget layouts**
 
 ---
 
@@ -138,7 +196,9 @@ All workspace packages use the `@jarvis/` scope:
 - Authenticate users and manage sessions
 - Execute domain services (calendar, notifications, media)
 - Host plugin runtime and enforce permissions
-- Route AI and voice requests through provider abstractions
+- Route AI requests through provider abstractions; route layout reasoning through **AI Layout Planner** (structured output)
+- Run Context Engine, Priority Engine, and Layout Engine services (server-side)
+- Emit `WorkspaceFrame` to clients on context change and significant events
 - Persist and retrieve user data from PostgreSQL
 - Publish/subscribe to internal event bus
 
@@ -154,11 +214,15 @@ PostgreSQL is the system of record. Supabase may be used as a managed Postgres +
 | ------------------ | ---------------------------------------------------- |
 | `users`            | User accounts and preferences                        |
 | `assistant_config` | Assistant name, AI provider, voice provider settings |
-| `layouts`          | Dashboard layout definitions (JSON)                  |
+| `user_preferences` | Priority overrides, pins, hides, quiet hours         |
+| `context_state`    | Active and historical context activations            |
+| `workspace_frames` | Optional persisted frame snapshots (debug/restore)   |
 | `widgets`          | Widget instances and configuration                   |
 | `plugins`          | Installed plugins and their settings                 |
 | `integrations`     | OAuth tokens and integration state                   |
 | `events_log`       | Audit and event history                              |
+
+> **Note:** The legacy `layouts` table concept (fixed JSON grid) is superseded by the Workspace Engine model. User **overrides** persist in `user_preferences`; frames are generated — not stored as primary layout. See [`layout-engine.md`](./layout-engine.md).
 
 Row-level security (RLS) ensures users can only access their own data when using Supabase or equivalent policies in self-hosted mode.
 
@@ -194,6 +258,8 @@ interface DomainEvent {
 Clients connect to `/ws` with JWT auth. Server pushes:
 
 - Widget data updates
+- **`workspace.frame.updated`** — new `WorkspaceFrame` from Workspace Engine
+- Context change notifications
 - Notification alerts
 - AI streaming tokens
 - Voice state changes (listening, speaking, idle)
@@ -247,9 +313,9 @@ Plugins extend Jarvis OS without modifying core code. They can:
 
 ## Widget Architecture
 
-See [`widgets.md`](./widgets.md) for full specification.
+See [`widgets.md`](./widgets.md) for widget components and plugin registration.
 
-Widgets are the visual building blocks of Mission Control. They are rendered by the React frontend and fed data from the backend or plugins.
+See [`layout-engine.md`](./layout-engine.md) for **metadata, priority, and placement** — widgets are positioned by the Layout Engine, never hardcoded in the renderer.
 
 ---
 
@@ -303,14 +369,15 @@ docs/adr/
 Before writing code:
 
 1. Read [`vision.md`](./vision.md) — confirm the feature aligns with project goals.
-2. Read this document — place code in the correct layer (frontend vs backend vs package).
-3. Read [`coding-standards.md`](./coding-standards.md) — follow naming and structure conventions.
+2. Read [`layout-engine.md`](./layout-engine.md) — **mandatory for any UI, widget, or layout work**.
+3. Read this document — place code in the correct layer (frontend vs backend vs package).
+4. Read [`coding-standards.md`](./coding-standards.md) — follow naming and structure conventions.
 
 When adding a new service or module:
 
 - Define its events (publish/subscribe) before implementing handlers.
 - Add shared types to `@jarvis/types` — never duplicate type definitions.
 - Register new environment variables in `.env.example` with comments.
-- Update the relevant subsystem doc (`ai-system.md`, `widgets.md`, etc.).
+- Update the relevant subsystem doc (`layout-engine.md`, `ai-system.md`, `widgets.md`, etc.).
 
-**Never** put business logic in React components. **Never** call external APIs directly from the frontend.
+**Never** put business logic in React components. **Never** call external APIs directly from the frontend. **Never** hardcode widget positions or fixed dashboard grids in production code.

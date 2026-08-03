@@ -6,16 +6,16 @@
 
 ## Overview
 
-| Milestone | Codename   | Target      | Theme                      |
-| --------- | ---------- | ----------- | -------------------------- |
-| **M0**    | Foundation | ✅ Complete | Monorepo, tooling, CI      |
-| **M1**    | Spark      | MVP         | First pixels on screen     |
-| **M2**    | Nerve      | Alpha       | Backend, data, realtime    |
-| **M3**    | Voice      | Alpha+      | AI and voice interaction   |
-| **M4**    | Extend     | Beta        | Plugins and widgets        |
-| **M5**    | Connect    | Beta+       | Integrations               |
-| **M6**    | Ambient    | RC          | Kiosk, performance, polish |
-| **M7**    | Launch     | **v1.0**    | Production-ready release   |
+| Milestone | Codename   | Target      | Theme                              |
+| --------- | ---------- | ----------- | ---------------------------------- |
+| **M0**    | Foundation | ✅ Complete | Monorepo, tooling, CI              |
+| **M1**    | Spark      | MVP         | First pixels on screen             |
+| **M2**    | Nerve      | Alpha       | Backend, data, realtime            |
+| **M3**    | Voice      | Alpha+      | AI and voice interaction           |
+| **M4**    | Extend     | Beta        | Plugins, widgets, layout engine v1 |
+| **M5**    | Connect    | Beta+       | Integrations                       |
+| **M6**    | Ambient    | RC          | Full workspace generation, kiosk   |
+| **M7**    | Launch     | **v1.0**    | Production-ready release           |
 
 ---
 
@@ -37,13 +37,13 @@ Monorepo scaffolding and developer experience.
 
 ## M1 — Spark (MVP)
 
-**Goal:** A running Mission Control shell that proves the UI direction.
+**Goal:** A running application shell that proves the ambient UI direction. The M1 centered title is a **temporary scaffold** — not the target architecture (see [`layout-engine.md`](./layout-engine.md)).
 
 ### Deliverables
 
 - [ ] `apps/dashboard` — Vite + React application scaffold
 - [ ] `packages/ui` — Design system foundation (tokens, glass components, typography)
-- [ ] Mission Control layout shell (empty widget grid)
+- [ ] Mission Control **workspace shell** (renderer ready for `WorkspaceFrame` — not a fixed grid)
 - [ ] Clock widget (hardcoded — no backend yet)
 - [ ] Responsive layout (desktop + tablet breakpoints)
 - [ ] Dark theme with glassmorphism aesthetic per [`ui-philosophy.md`](./ui-philosophy.md)
@@ -65,24 +65,42 @@ Monorepo scaffolding and developer experience.
 
 ## M2 — Nerve (Alpha)
 
-**Goal:** Backend services, persistence, and realtime updates.
+**Goal:** Backend services, persistence, realtime updates, and **Context Engine** foundation.
 
 ### Deliverables
 
 - [ ] `apps/api` — Fastify server with health checks and structured logging
-- [ ] `packages/types` — Shared event schemas and API contracts
-- [ ] PostgreSQL schema (users, layouts, widgets, assistant_config)
+- [ ] Extend `@jarvis/shared` / `@jarvis/events` — workspace and context type schemas per [`layout-engine.md`](./layout-engine.md)
+- [ ] PostgreSQL schema (users, widgets, assistant_config, `user_preferences`, `context_state`)
 - [ ] JWT authentication (register, login, refresh)
-- [ ] REST API for layout CRUD
-- [ ] WebSocket hub for realtime widget updates
+- [ ] **Context Engine v1** — time-based + manual contexts (`morning`, `work`, `night`, etc.)
+- [ ] REST API for user preferences and context override
+- [ ] WebSocket hub for widget data and context change events
 - [ ] Internal event bus (in-process, typed)
 - [ ] Web app connected to API (TanStack Query + WebSocket)
 
 ### Exit Criteria
 
-- User can register, log in, and save a custom layout
-- Layout persists across sessions
+- User can register, log in, and set context preferences
+- Context changes propagate to clients via WebSocket
 - Widget data updates propagate via WebSocket within 500ms
+
+---
+
+## M2b — Priority (Alpha, parallel with M3)
+
+**Goal:** Rule-based **Priority Engine** — visibility and size without AI.
+
+### Deliverables
+
+- [ ] Priority Engine service — scoring from context, time, calendar signals
+- [ ] User pin/hide overrides persisted in `user_preferences`
+- [ ] Widget metadata schema extended per [`layout-engine.md`](./layout-engine.md) Section 3
+
+### Exit Criteria
+
+- Given the same context, priority scores are deterministic and testable
+- Pinned widgets maintain minimum visibility score
 
 ---
 
@@ -112,25 +130,47 @@ Monorepo scaffolding and developer experience.
 
 ## M4 — Extend (Beta)
 
-**Goal:** Plugin system and widget framework.
+**Goal:** Plugin system, widget framework, and **Layout Engine v1**.
 
 ### Deliverables
 
-- [ ] `packages/sdk` — Plugin developer SDK and manifest schema
+- [ ] `packages/sdk` — Plugin developer SDK and manifest schema (incl. layout hints)
 - [ ] Plugin host in API (load, enable, disable, permission enforcement)
 - [ ] Plugin discovery and installation UI
-- [ ] Widget registration API (plugins register widget types)
-- [ ] Widget runtime in web app (dynamic loading, configuration panel)
-- [ ] Layout editor (drag-and-drop, resize, add/remove widgets)
+- [ ] Widget registration API with full metadata per [`layout-engine.md`](./layout-engine.md)
+- [ ] **Layout Engine v1** — constraint-based placement; no fixed grid
+- [ ] **Workspace Engine v1** — emits `WorkspaceFrame` to renderer
+- [ ] Device profiles (`desktop`, `tablet`, `raspberry-pi`) per [`layout-engine.md`](./layout-engine.md)
+- [ ] Widget runtime renders `PlacedWidget` bounds — **no hardcoded positions**
+- [ ] User override UX (pin, hide, context picker) — feeds Priority Engine
 - [ ] First-party example plugin (`plugins/example`)
 - [ ] Plugin documentation for third-party developers
 
 ### Exit Criteria
 
-- User can install and enable a plugin from the UI
-- Plugin registers a widget that renders on Mission Control
-- User can drag, resize, and configure widgets without code changes
-- Plugin permissions are enforced server-side
+- User can install a plugin; widgets appear via generated layout — not fixed coordinates
+- Context change produces a new `WorkspaceFrame` with visible transition
+- Plugin permissions enforced server-side
+- Renderer contains zero production hardcoded widget positions
+
+---
+
+## M4b — AI Layout (Beta+, with M5)
+
+**Goal:** **AI Layout Planner** — structured layout decisions, never React code.
+
+### Deliverables
+
+- [ ] AI Layout Planner service — validates and applies `LayoutDecision` JSON
+- [ ] Prompt registry in `prompts/layout/` (versioned)
+- [ ] Fallback mode when AI unavailable (Priority Engine only)
+- [ ] Transparency UI — optional "why this layout" debug view
+
+### Exit Criteria
+
+- AI produces only schema-valid layout actions
+- Invalid AI output is rejected without breaking the workspace
+- AI never receives or generates JSX/CSS
 
 ---
 
@@ -160,24 +200,26 @@ See [`integrations.md`](./integrations.md) for detailed integration specificatio
 
 ## M6 — Ambient (Release Candidate)
 
-**Goal:** Multi-surface deployment, performance, and polish.
+**Goal:** Full ambient workspace generation, multi-surface deployment, animation polish.
 
 ### Deliverables
 
+- [ ] **Animation System** — context transitions, motion budgets per device profile
 - [ ] Docker Compose stack (API + Postgres + web static build)
 - [ ] Raspberry Pi kiosk setup guide and systemd unit
 - [ ] Performance optimization pass (Pi-class hardware targets)
-- [ ] Offline/degraded mode (cached layout, stale data indicators)
+- [ ] Offline/degraded mode (last `WorkspaceFrame` cached, stale indicators)
 - [ ] Accessibility audit (WCAG 2.1 AA target)
-- [ ] Animation polish pass per [`ui-philosophy.md`](./ui-philosophy.md)
+- [ ] Animation polish per [`ui-philosophy.md`](./ui-philosophy.md) and [`layout-engine.md`](./layout-engine.md)
 - [ ] Error boundaries and graceful failure UX
 - [ ] Security audit (auth, OAuth token storage, plugin sandbox)
 
 ### Exit Criteria
 
-- Jarvis OS runs on Raspberry Pi 4/5 with ≥ 30 fps UI
+- Interface is fully generated — no static dashboard remains in production paths
+- Jarvis OS runs on Raspberry Pi 4/5 with ≥ 30 fps UI during context transitions
 - Docker Compose deploys successfully on a fresh Ubuntu VM
-- Offline mode shows last-known data with clear stale indicators
+- Offline mode shows last-known frame with clear stale indicators
 - No critical security findings in auth and plugin layers
 
 ---
@@ -201,8 +243,8 @@ See [`integrations.md`](./integrations.md) for detailed integration specificatio
 All success criteria from [`vision.md`](./vision.md) are met:
 
 1. ✅ Self-hostable on user's own hardware
-2. ✅ Beautiful Mission Control in browser
-3. ✅ Customizable layout with third-party plugin support
+2. ✅ Dynamically generated Mission Control workspace (see [`layout-engine.md`](./layout-engine.md))
+3. ✅ Context-driven layout with plugin support and user overrides
 4. ✅ Named assistant with chosen voice and AI provider
 5. ✅ Calendar, email, or media integration connected
 6. ✅ Runs on Raspberry Pi kiosk with acceptable performance
@@ -228,11 +270,13 @@ These are explicitly **out of scope** for v1.0. Track as ideas, not commitments:
 ```
 M0 Foundation ✅
  └── M1 Spark (MVP)
-      └── M2 Nerve (Alpha)
+      └── M2 Nerve (Alpha) — Context Engine
+           ├── M2b Priority — Priority Engine
            ├── M3 Voice (Alpha+)
-           └── M4 Extend (Beta)
+           └── M4 Extend (Beta) — Layout + Workspace Engine
+                ├── M4b AI Layout — AI Layout Planner
                 └── M5 Connect (Beta+)
-                     └── M6 Ambient (RC)
+                     └── M6 Ambient (RC) — full generation + animation
                           └── M7 Launch (v1.0)
 ```
 
@@ -245,5 +289,5 @@ M3 and M4 can partially overlap once M2 is stable, but M4 (plugins) should not s
 1. **Check the current milestone** before starting work. Only implement features belonging to the active milestone unless explicitly instructed otherwise.
 2. **Update checkboxes** in this document when deliverables are completed.
 3. **Do not skip milestones** — backend (M2) before plugins (M4), plugins (M4) before integrations (M5).
-4. If a feature request conflicts with the current milestone, note it in the issue/PR and defer to the appropriate milestone.
+4. If implementing UI, widgets, or layout — read [`layout-engine.md`](./layout-engine.md) first. **No hardcoded layouts.**
 5. When completing a milestone, verify all exit criteria before marking it done.

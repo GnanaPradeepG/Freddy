@@ -1,0 +1,27 @@
+{
+  "name": "@jarvis/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Jarvis OS API gateway — Fastify backend server",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --build tsconfig.build.json",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "clean": "rm -rf dist .turbo *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.0.1",
+    "@jarvis/events": "workspace:*",
+    "@jarvis/shared": "workspace:*",
+    "fastify": "^5.4.0"
+  },
+  "devDependencies": {
+    "@jarvis/config": "workspace:*",
+    "tsx": "^4.20.3"
+  }
+}

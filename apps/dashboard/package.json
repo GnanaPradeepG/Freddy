@@ -1,0 +1,39 @@
+{
+  "name": "@jarvis/dashboard",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Jarvis OS Mission Control dashboard — React frontend",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@jarvis/events": "workspace:*",
+    "@jarvis/shared": "workspace:*",
+    "@jarvis/ui": "workspace:*",
+    "@phosphor-icons/react": "^2.1.10",
+    "@tanstack/react-query": "^5.83.0",
+    "framer-motion": "^12.23.6",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.7.1",
+    "zustand": "^5.0.6"
+  },
+  "devDependencies": {
+    "@jarvis/config": "workspace:*",
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.1.11",
+    "typescript": "~5.9.3",
+    "vite": "^7.0.6"
+  }
+}

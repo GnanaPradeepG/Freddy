@@ -25,9 +25,14 @@ corepack prepare pnpm@10.33.3 --activate
 
 ```
 jarvis-os/
-├── apps/                    # Deployable applications (future)
+├── apps/
+│   ├── dashboard/           # React Mission Control UI (@jarvis/dashboard)
+│   └── api/                 # Fastify API server (@jarvis/api)
 ├── packages/
-│   └── config/              # Shared TypeScript configs (@jarvis/config)
+│   ├── config/              # Shared TypeScript configs (@jarvis/config)
+│   ├── ui/                  # Design system — shadcn/ui (@jarvis/ui)
+│   ├── shared/              # Types, constants (@jarvis/shared)
+│   └── events/              # Domain events (@jarvis/events)
 ├── package.json             # Root scripts & dev tooling
 ├── pnpm-workspace.yaml      # Workspace definition
 ├── turbo.json               # Turborepo task pipeline

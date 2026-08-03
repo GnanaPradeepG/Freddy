@@ -92,6 +92,7 @@ Copy `.env.example` to `.env` at the repo root when applications are added. **Ne
 - [x] Shared TypeScript config package (`@jarvis/config`)
 - [x] ESLint (flat config), Prettier, EditorConfig, VS Code settings
 - [x] GitHub Actions CI (lint, typecheck, build)
+- [x] Project documentation (`docs/` — vision, architecture, subsystems, agent guide)
 
 ### Phase 1 — Core Platform
 
@@ -148,13 +149,13 @@ pnpm format:write # Apply formatting
 pnpm clean        # Remove build artifacts
 ```
 
-Copy `.env.example` to `.env` when applications are added. See [`docs/MONOREPO.md`](docs/MONOREPO.md) for the full monorepo guide.
+Copy `.env.example` to `.env` when applications are added. See [`docs/README.md`](docs/README.md) for the full documentation index and [`docs/MONOREPO.md`](docs/MONOREPO.md) for monorepo tooling.
 
 ---
 
 ## Contributing
 
-Contribution guidelines, coding standards, and PR expectations will be documented in `docs/CONTRIBUTING.md` as the codebase grows.
+Contribution guidelines, coding standards, and PR expectations are documented in [`docs/coding-standards.md`](docs/coding-standards.md). See [`docs/README.md`](docs/README.md) for the complete documentation index.
 
 ---
 

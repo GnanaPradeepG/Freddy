@@ -1,3 +1,8 @@
+import {
+  AmbientEntrance,
+  AmbientSurface,
+  DisplayText,
+} from '@jarvis/ui';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
 
 interface GreetingConfig {
@@ -8,14 +13,14 @@ function getGreeting(date: Date): string {
   const hour = date.getHours();
 
   if (hour < 12) {
-    return 'Good morning';
+    return 'Good Morning';
   }
 
   if (hour < 18) {
-    return 'Good afternoon';
+    return 'Good Afternoon';
   }
 
-  return 'Good evening';
+  return 'Good Evening';
 }
 
 export function GreetingWidget({ config, instanceId }: WorkspaceWidgetProps) {
@@ -24,12 +29,17 @@ export function GreetingWidget({ config, instanceId }: WorkspaceWidgetProps) {
   const message = name ? `${greeting}, ${name}` : greeting;
 
   return (
-    <div
-      className="border-border/40 bg-card/30 text-foreground flex h-full w-full flex-col justify-center rounded-2xl border px-6 backdrop-blur-md"
-      data-testid={`greeting-widget-${instanceId}`}
-    >
-      <p className="text-3xl font-light tracking-tight md:text-4xl">{message}</p>
-      <p className="text-muted-foreground mt-2 text-sm">Mission Control is ready.</p>
-    </div>
+    <AmbientEntrance delayMs={80}>
+      <AmbientSurface
+        align="start"
+        padding="region"
+        testId={`greeting-widget-${instanceId}`}
+        variant="bare"
+      >
+        <DisplayText as="h1" size="hero">
+          {message}
+        </DisplayText>
+      </AmbientSurface>
+    </AmbientEntrance>
   );
 }

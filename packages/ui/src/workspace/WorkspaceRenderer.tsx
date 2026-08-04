@@ -21,7 +21,7 @@ export function WorkspaceRenderer({ frame, registry, className }: WorkspaceRende
 
   return (
     <section
-      className={cn('relative h-full min-h-screen w-full', className)}
+      className={cn('relative h-full w-full', className)}
       data-frame-id={frame.frameId}
       data-testid="workspace-renderer"
     >
@@ -39,12 +39,11 @@ export function WorkspaceRenderer({ frame, registry, className }: WorkspaceRende
             key={widget.instanceId}
             className={cn(
               'absolute',
-              widget.emphasis === 'highlight' && 'ring-1 ring-white/20',
-              widget.emphasis === 'critical' && 'ring-2 ring-amber-400/40',
-              widget.visibility === 'collapsed' && 'opacity-70',
+              widget.visibility === 'collapsed' && 'opacity-50',
             )}
             data-instance-id={widget.instanceId}
             data-widget-type={widget.widgetTypeId}
+            data-emphasis={widget.emphasis}
             style={{
               left: style.left,
               top: style.top,

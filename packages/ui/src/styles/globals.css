@@ -4,27 +4,55 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Jarvis OS ambient design tokens.
+  Calm · Premium · Minimal · Glanceable
+*/
 :root {
-  --background: 225 25% 8%;
-  --foreground: 0 0% 95%;
-  --card: 225 20% 12%;
-  --card-foreground: 0 0% 95%;
-  --popover: 225 20% 12%;
-  --popover-foreground: 0 0% 95%;
-  --primary: 190 80% 50%;
-  --primary-foreground: 225 25% 8%;
-  --secondary: 225 15% 18%;
-  --secondary-foreground: 0 0% 90%;
-  --muted: 225 15% 18%;
-  --muted-foreground: 0 0% 60%;
-  --accent: 190 60% 40%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62% 45%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 100% / 0.12;
-  --input: 0 0% 100% / 0.1;
-  --ring: 190 80% 50%;
-  --radius: 0.75rem;
+  /* Atmosphere — deep charcoal with a cool bias, never pure black */
+  --background: 230 18% 6%;
+  --foreground: 40 10% 94%;
+
+  --card: 230 14% 10%;
+  --card-foreground: 40 10% 94%;
+  --popover: 230 14% 10%;
+  --popover-foreground: 40 10% 94%;
+
+  /* Soft cool accent — presence, not neon */
+  --primary: 200 28% 62%;
+  --primary-foreground: 230 18% 8%;
+  --secondary: 230 12% 14%;
+  --secondary-foreground: 40 8% 88%;
+  --muted: 230 10% 14%;
+  --muted-foreground: 230 8% 52%;
+  --accent: 200 22% 48%;
+  --accent-foreground: 40 10% 96%;
+  --destructive: 8 42% 48%;
+  --destructive-foreground: 40 10% 96%;
+
+  --border: 0 0% 100% / 0.06;
+  --input: 0 0% 100% / 0.06;
+  --ring: 200 28% 62%;
+  --radius: 1rem;
+
+  /* Ambient surfaces — very low contrast */
+  --surface-quiet: rgba(255, 255, 255, 0.03);
+  --surface-soft: rgba(255, 255, 255, 0.05);
+  --border-quiet: rgba(255, 255, 255, 0.06);
+  --text-primary: rgba(248, 246, 242, 0.92);
+  --text-secondary: rgba(248, 246, 242, 0.48);
+  --text-tertiary: rgba(248, 246, 242, 0.28);
+  --glow-breath: rgba(160, 188, 210, 0.08);
+
+  /* Motion */
+  --duration-ambient: 900ms;
+  --duration-slow: 1400ms;
+  --ease-ambient: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Typography */
+  --font-display: 'Outfit', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-body: 'Outfit', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-data: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
 }
 
 @theme inline {
@@ -51,6 +79,9 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --font-family-display: var(--font-display);
+  --font-family-body: var(--font-body);
+  --font-family-data: var(--font-data);
 }
 
 @layer base {
@@ -58,12 +89,96 @@
     @apply border-border;
   }
 
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
-    font-family:
-      'Inter',
-      system-ui,
-      -apple-system,
-      sans-serif;
+    font-family: var(--font-body);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    background-color: hsl(var(--background));
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  ::selection {
+    background: rgba(160, 188, 210, 0.22);
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-data {
+    font-family: var(--font-data);
+  }
+
+  .text-ambient-primary {
+    color: var(--text-primary);
+  }
+
+  .text-ambient-secondary {
+    color: var(--text-secondary);
+  }
+
+  .text-ambient-tertiary {
+    color: var(--text-tertiary);
+  }
+}
+
+/* Subtle enter — opacity + gentle rise */
+@keyframes ambient-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Soft atmospheric drift for background light */
+@keyframes ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: translate3d(1.5%, -1.5%, 0) scale(1.03);
+    opacity: 0.75;
+  }
+}
+
+/* Focus region — quiet breathing presence */
+@keyframes ambient-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+
+  50% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

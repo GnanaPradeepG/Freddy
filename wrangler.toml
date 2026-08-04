@@ -1,9 +1,9 @@
 # Cloudflare Pages configuration for the Jarvis OS dashboard.
 # See docs/deployment.md for setup instructions.
 #
-# When this file is present, `pages_build_output_dir` is the source of truth
-# for the deploy output directory in the Cloudflare dashboard.
+# Deploy with Cloudflare Pages (not Workers). When this file is present,
+# `pages_build_output_dir` is the source of truth for the build output directory.
 
 name = "jarvis-dashboard"
 compatibility_date = "2026-08-04"
-pages_build_output_dir = "apps/dashboard/dist"
+pages_build_output_dir = "./apps/dashboard/dist"

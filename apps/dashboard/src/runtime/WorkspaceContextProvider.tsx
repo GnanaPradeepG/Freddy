@@ -1,4 +1,11 @@
 import {
+  ContextAggregator,
+  createEmptyWorkspaceContext,
+  createMockProviders,
+  type ContextProvider,
+} from '@jarvis/core';
+import type { ListeningState, WorkspaceContext } from '@jarvis/shared';
+import {
   createContext,
   type ReactNode,
   useContext,
@@ -7,12 +14,6 @@ import {
   useRef,
   useState,
 } from 'react';
-
-import type { ListeningState, WorkspaceContext } from '@jarvis/shared';
-
-import { ContextAggregator } from './ContextAggregator.js';
-import { createMockProviders } from './providers/mock/index.js';
-import type { ContextProviders } from './providers/types.js';
 
 const CLOCK_TICK_MS = 30_000;
 const LISTENING_CYCLE_MS = 48_000;
@@ -23,7 +24,7 @@ const WorkspaceContextReact = createContext<WorkspaceContext | null>(null);
 export interface WorkspaceContextProviderProps {
   children: ReactNode;
   /** Inject providers (defaults to mocks). Swap for real adapters later. */
-  providers?: ContextProviders;
+  providers?: ContextProvider[];
   /** Seed time for deterministic rendering. */
   initialDate?: Date;
   /** Disable placeholder listening cycle. */
@@ -32,30 +33,9 @@ export interface WorkspaceContextProviderProps {
   tickMs?: number;
 }
 
-function createFallbackContext(now: Date): WorkspaceContext {
-  return {
-    now,
-    currentTime: now.toLocaleTimeString(undefined, {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    }),
-    currentDate: now.toLocaleDateString(undefined, {
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-    }),
-    weather: { temperature: '—', condition: 'Unknown' },
-    upcomingEvents: [],
-    reminders: [],
-    internetStatus: 'offline',
-    listeningState: 'idle',
-  };
-}
-
 /**
- * Owns the Unified Context Layer on the client.
- * Aggregates providers into WorkspaceContext and refreshes on a calm interval.
+ * Thin React binding over @jarvis/core ContextAggregator.
+ * Owns no business logic — only subscribes and exposes WorkspaceContext.
  */
 export function WorkspaceContextProvider({
   children,
@@ -65,30 +45,29 @@ export function WorkspaceContextProvider({
   tickMs = CLOCK_TICK_MS,
 }: WorkspaceContextProviderProps) {
   const providersRef = useRef(providers ?? createMockProviders());
-  const aggregator = useMemo(
-    () => new ContextAggregator(providersRef.current),
-    [],
-  );
+  const aggregator = useMemo(() => {
+    const options = {
+      providers: providersRef.current,
+      pollIntervalMs: tickMs,
+      initialContext: createEmptyWorkspaceContext(initialDate ?? new Date()),
+      ...(initialDate ? { now: () => initialDate } : {}),
+    };
 
-  const [now, setNow] = useState(() => initialDate ?? new Date());
+    return new ContextAggregator(options);
+  }, [initialDate, tickMs]);
+
   const [listeningPulse, setListeningPulse] = useState<ListeningState>('idle');
-  const [context, setContext] = useState<WorkspaceContext>(() =>
-    createFallbackContext(initialDate ?? new Date()),
-  );
+  const [context, setContext] = useState<WorkspaceContext>(() => aggregator.getContext());
 
   useEffect(() => {
-    if (initialDate) {
-      return;
-    }
-
-    const id = window.setInterval(() => {
-      setNow(new Date());
-    }, tickMs);
+    const unsubscribe = aggregator.subscribe(setContext);
+    void aggregator.start();
 
     return () => {
-      window.clearInterval(id);
+      unsubscribe();
+      aggregator.stop();
     };
-  }, [initialDate, tickMs]);
+  }, [aggregator]);
 
   useEffect(() => {
     if (!simulateListening) {
@@ -127,19 +106,12 @@ export function WorkspaceContextProvider({
   }, [simulateListening]);
 
   useEffect(() => {
-    let cancelled = false;
-    const listeningState = simulateListening ? listeningPulse : 'idle';
+    if (!simulateListening) {
+      return;
+    }
 
-    void aggregator.aggregate({ now, listeningState }).then((next) => {
-      if (!cancelled) {
-        setContext(next);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [aggregator, now, listeningPulse, simulateListening]);
+    void aggregator.refresh({ listeningState: listeningPulse });
+  }, [aggregator, listeningPulse, simulateListening]);
 
   return (
     <WorkspaceContextReact.Provider value={context}>{children}</WorkspaceContextReact.Provider>

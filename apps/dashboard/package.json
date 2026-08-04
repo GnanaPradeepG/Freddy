@@ -16,7 +16,7 @@
     "clean": "rm -rf dist .turbo"
   },
   "dependencies": {
-    "@jarvis/context": "workspace:*",
+    "@jarvis/core": "workspace:*",
     "@jarvis/shared": "workspace:*",
     "@jarvis/ui": "workspace:*",
     "@tanstack/react-query": "^5.83.0",

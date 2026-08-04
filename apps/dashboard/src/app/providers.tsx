@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { WorkspaceContextProvider } from '@jarvis/context';
 import { BrowserRouter } from 'react-router-dom';
 
+import { WorkspaceContextProvider } from '../runtime';
 import { AmbientBridge } from './AmbientBridge';
 
 const queryClient = new QueryClient({

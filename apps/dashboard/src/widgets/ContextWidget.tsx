@@ -1,6 +1,7 @@
 import { AmbientEntrance, AmbientSurface, DisplayText, useAmbientState } from '@jarvis/ui';
-import { deriveContextMessage, useWorkspaceContext } from '@jarvis/context';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
+
+import { useWorkspaceContext } from '../runtime';
 
 interface ContextConfig {
   message?: string;
@@ -10,7 +11,7 @@ export function ContextWidget({ config, instanceId }: WorkspaceWidgetProps) {
   const { message } = config as ContextConfig;
   const context = useWorkspaceContext();
   const { isTransitioning } = useAmbientState();
-  const text = message ?? deriveContextMessage(context);
+  const text = message ?? context.statusMessage;
 
   return (
     <AmbientEntrance delayMs={360}>

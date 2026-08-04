@@ -1,6 +1,8 @@
+import { internetStatusLabel } from '@jarvis/core';
 import { AmbientEntrance, ListeningIndicator, StatusBar } from '@jarvis/ui';
-import { internetStatusLabel, useWorkspaceContext } from '@jarvis/context';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
+
+import { useWorkspaceContext } from '../runtime';
 
 export function StatusBarWidget({ config: _config, instanceId }: WorkspaceWidgetProps) {
   const { internetStatus, weather, listeningState } = useWorkspaceContext();

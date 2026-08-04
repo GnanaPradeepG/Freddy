@@ -1,10 +1,12 @@
+import { deriveFocusLabel } from '@jarvis/core';
 import {
   AmbientEntrance,
   AmbientSurface,
   BreathingPresence,
 } from '@jarvis/ui';
-import { deriveFocusLabel, useWorkspaceContext } from '@jarvis/context';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
+
+import { useWorkspaceContext } from '../runtime';
 
 interface FocusConfig {
   label?: string;

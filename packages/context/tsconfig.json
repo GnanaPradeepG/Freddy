@@ -1,9 +1,0 @@
-{
-  "extends": "@jarvis/config/tsconfig/react.json",
-  "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist",
-    "noEmit": true
-  },
-  "include": ["src/**/*.ts", "src/**/*.tsx"]
-}

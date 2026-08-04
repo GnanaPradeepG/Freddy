@@ -60,9 +60,9 @@ importers:
 
   apps/dashboard:
     dependencies:
-      '@jarvis/context':
+      '@jarvis/core':
         specifier: workspace:*
-        version: link:../../packages/context
+        version: link:../../packages/core
       '@jarvis/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -118,7 +118,7 @@ importers:
 
   packages/config: {}
 
-  packages/context:
+  packages/core:
     dependencies:
       '@jarvis/shared':
         specifier: workspace:*
@@ -127,18 +127,6 @@ importers:
       '@jarvis/config':
         specifier: workspace:*
         version: link:../config
-      '@types/react':
-        specifier: ^19.1.8
-        version: 19.2.18
-      '@types/react-dom':
-        specifier: ^19.1.6
-        version: 19.2.4(@types/react@19.2.18)
-      react:
-        specifier: ^19.1.0
-        version: 19.2.8
-      react-dom:
-        specifier: ^19.1.0
-        version: 19.2.8(react@19.2.8)
       vitest:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.23.5)

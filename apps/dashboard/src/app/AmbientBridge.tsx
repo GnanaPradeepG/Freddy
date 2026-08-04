@@ -1,5 +1,4 @@
-import { deriveContextMessage, useWorkspaceContext } from '@jarvis/context';
-import type { WorkspaceContext } from '@jarvis/shared';
+import { useWorkspaceContext } from '../runtime';
 import { AmbientStateProvider } from '@jarvis/ui';
 
 interface AmbientBridgeProps {
@@ -16,17 +15,16 @@ export function AmbientBridge({ children }: AmbientBridgeProps) {
   return (
     <AmbientStateProvider
       date={context.now}
-      overrides={toAmbientOverrides(context)}
+      overrides={{
+        listening: context.listeningState,
+        statusMessage: context.statusMessage,
+        period: context.periodOfDay,
+        theme: context.theme,
+        animationIntensity: context.animationIntensity,
+      }}
       simulateListening={false}
     >
       {children}
     </AmbientStateProvider>
   );
-}
-
-function toAmbientOverrides(context: WorkspaceContext) {
-  return {
-    listening: context.listeningState,
-    statusMessage: deriveContextMessage(context),
-  };
 }

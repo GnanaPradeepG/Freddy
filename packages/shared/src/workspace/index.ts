@@ -30,9 +30,14 @@ export type {
 export type { WorkspaceWidgetProps } from './WorkspaceWidget.js';
 
 export type {
+  AmbientThemeId,
+  AnimationIntensity,
   CalendarEvent,
+  DeviceHealth,
+  DeviceInfo,
   InternetStatus,
   ListeningState,
+  PeriodOfDay,
   Reminder,
   WeatherSnapshot,
   WorkspaceContext,

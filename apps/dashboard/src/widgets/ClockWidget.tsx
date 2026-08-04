@@ -3,8 +3,9 @@ import {
   AmbientSurface,
   DisplayText,
 } from '@jarvis/ui';
-import { useWorkspaceContext } from '@jarvis/context';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
+
+import { useWorkspaceContext } from '../runtime';
 
 interface ClockConfig {
   format24h?: boolean;

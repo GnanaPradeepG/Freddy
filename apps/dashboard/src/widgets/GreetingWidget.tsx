@@ -2,12 +2,12 @@ import {
   AmbientEntrance,
   AmbientSurface,
   DisplayText,
-  detectAmbientPeriod,
   greetingForPeriod,
   useAmbientState,
 } from '@jarvis/ui';
-import { useWorkspaceContext } from '@jarvis/context';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
+
+import { useWorkspaceContext } from '../runtime';
 
 interface GreetingConfig {
   name?: string;
@@ -15,10 +15,10 @@ interface GreetingConfig {
 
 export function GreetingWidget({ config, instanceId }: WorkspaceWidgetProps) {
   const { name } = config as GreetingConfig;
-  const { now } = useWorkspaceContext();
+  const { periodOfDay } = useWorkspaceContext();
   const { isTransitioning } = useAmbientState();
 
-  const baseGreeting = greetingForPeriod(detectAmbientPeriod(now));
+  const baseGreeting = greetingForPeriod(periodOfDay);
   const message =
     name && !baseGreeting.includes(name) ? `${baseGreeting}, ${name}` : baseGreeting;
 

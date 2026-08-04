@@ -3,6 +3,8 @@ export type { HealthResponse } from './types/health.js';
 
 export type {
   ActiveContext,
+  AmbientThemeId,
+  AnimationIntensity,
   AnimationPlan,
   AnimationScale,
   AssistantPresence,
@@ -10,9 +12,12 @@ export type {
   BoundsUnit,
   CalendarEvent,
   ContextDefinition,
+  DeviceHealth,
+  DeviceInfo,
   DeviceProfileId,
   InternetStatus,
   ListeningState,
+  PeriodOfDay,
   PlacedWidget,
   Reminder,
   SpacingScale,
@@ -34,5 +39,4 @@ export type {
   WorkspaceWidgetProps,
   WidgetRegistry,
 } from './workspace/index.js';
-
 export { boundsToStyle, getRenderableWidgets, toWidgetProps } from './workspace/index.js';

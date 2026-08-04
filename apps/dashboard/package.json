@@ -15,10 +15,8 @@
     "clean": "rm -rf dist .turbo"
   },
   "dependencies": {
-    "@jarvis/events": "workspace:*",
     "@jarvis/shared": "workspace:*",
     "@jarvis/ui": "workspace:*",
-    "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "^5.83.0",
     "framer-motion": "^12.23.6",
     "react": "^19.1.0",

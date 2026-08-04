@@ -11,7 +11,7 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "turbo run dev --filter=@jarvis/dashboard...",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "format": "prettier --check .",

@@ -13,6 +13,7 @@
   "scripts": {
     "dev": "turbo run dev --filter=@jarvis/dashboard...",
     "build": "turbo run build",
+    "build:pages": "turbo run build --filter=@jarvis/dashboard...",
     "lint": "turbo run lint",
     "format": "prettier --check .",
     "format:write": "prettier --write .",

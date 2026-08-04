@@ -17,9 +17,11 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
+    "test": "vitest run",
     "clean": "rm -rf dist .turbo *.tsbuildinfo"
   },
   "devDependencies": {
-    "@jarvis/config": "workspace:*"
+    "@jarvis/config": "workspace:*",
+    "vitest": "^3.2.4"
   }
 }

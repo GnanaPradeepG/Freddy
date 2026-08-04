@@ -1,8 +1,10 @@
 export {
+  createMockDebugController,
   createMockProviders,
   defaultMockProviders,
   MockCalendarProvider,
   mockCalendarProvider,
+  MockDebugController,
   MockDeviceProvider,
   mockDeviceProvider,
   MockNetworkProvider,

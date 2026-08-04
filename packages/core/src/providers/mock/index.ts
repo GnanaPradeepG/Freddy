@@ -2,6 +2,10 @@ import type { ContextProvider } from '../../context/Provider.js';
 
 import { MockCalendarProvider, mockCalendarProvider } from './CalendarProvider.js';
 import { MockDeviceProvider, mockDeviceProvider } from './DeviceProvider.js';
+import {
+  createMockDebugController,
+  MockDebugController,
+} from './MockDebugController.js';
 import { MockNetworkProvider, mockNetworkProvider } from './NetworkProvider.js';
 import { MockReminderProvider, mockReminderProvider } from './ReminderProvider.js';
 import { MockWeatherProvider, mockWeatherProvider } from './WeatherProvider.js';
@@ -27,8 +31,10 @@ export const defaultMockProviders: ContextProvider[] = [
 ];
 
 export {
+  createMockDebugController,
   MockCalendarProvider,
   mockCalendarProvider,
+  MockDebugController,
   MockDeviceProvider,
   mockDeviceProvider,
   MockNetworkProvider,

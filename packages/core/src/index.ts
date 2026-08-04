@@ -2,7 +2,10 @@ export {
   ContextAggregator,
   createContextAggregator,
   createEmptyWorkspaceContext,
+  createInitialProviderHealth,
   finalizeWorkspaceContext,
+  resolveProviderMode,
+  resolveProviderName,
 } from './context/index.js';
 export type {
   AggregateOptions,
@@ -20,6 +23,7 @@ export type {
   ListeningState,
   NetworkProvider,
   PeriodOfDay,
+  ProviderHealthListener,
   ProviderPatch,
   Reminder,
   ReminderProvider,
@@ -29,10 +33,12 @@ export type {
 } from './context/index.js';
 
 export {
+  createMockDebugController,
   createMockProviders,
   defaultMockProviders,
   MockCalendarProvider,
   mockCalendarProvider,
+  MockDebugController,
   MockDeviceProvider,
   mockDeviceProvider,
   MockNetworkProvider,

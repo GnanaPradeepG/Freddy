@@ -4,7 +4,7 @@ import {
   createMockProviders,
   type ContextProvider,
 } from '@jarvis/core';
-import type { ListeningState, WorkspaceContext } from '@jarvis/shared';
+import type { ListeningState, ProviderHealth, WorkspaceContext } from '@jarvis/shared';
 import {
   createContext,
   type ReactNode,
@@ -20,6 +20,20 @@ const LISTENING_CYCLE_MS = 48_000;
 const LISTENING_ACTIVE_MS = 4_000;
 
 const WorkspaceContextReact = createContext<WorkspaceContext | null>(null);
+
+export interface WorkspaceRuntime {
+  context: WorkspaceContext;
+  aggregator: ContextAggregator;
+  providers: readonly ContextProvider[];
+  providerHealth: readonly ProviderHealth[];
+  lastRefreshedAt: Date | null;
+  refresh: (listeningState?: ListeningState) => Promise<void>;
+  /** Disable the automatic listening pulse (e.g. when Dev Console takes over). */
+  setSimulateListening: (enabled: boolean) => void;
+  simulateListening: boolean;
+}
+
+const WorkspaceRuntimeReact = createContext<WorkspaceRuntime | null>(null);
 
 export interface WorkspaceContextProviderProps {
   children: ReactNode;
@@ -41,7 +55,7 @@ export function WorkspaceContextProvider({
   children,
   providers,
   initialDate,
-  simulateListening = true,
+  simulateListening: simulateListeningProp = true,
   tickMs = CLOCK_TICK_MS,
 }: WorkspaceContextProviderProps) {
   const providersRef = useRef(providers ?? createMockProviders());
@@ -57,14 +71,30 @@ export function WorkspaceContextProvider({
   }, [initialDate, tickMs]);
 
   const [listeningPulse, setListeningPulse] = useState<ListeningState>('idle');
+  const [simulateListening, setSimulateListening] = useState(simulateListeningProp);
   const [context, setContext] = useState<WorkspaceContext>(() => aggregator.getContext());
+  const [providerHealth, setProviderHealth] = useState<readonly ProviderHealth[]>(() =>
+    aggregator.getProviderHealth(),
+  );
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(() =>
+    aggregator.getLastRefreshedAt(),
+  );
 
   useEffect(() => {
-    const unsubscribe = aggregator.subscribe(setContext);
+    setSimulateListening(simulateListeningProp);
+  }, [simulateListeningProp]);
+
+  useEffect(() => {
+    const unsubscribeContext = aggregator.subscribe((next) => {
+      setContext(next);
+      setLastRefreshedAt(aggregator.getLastRefreshedAt());
+    });
+    const unsubscribeHealth = aggregator.subscribeHealth(setProviderHealth);
     void aggregator.start();
 
     return () => {
-      unsubscribe();
+      unsubscribeContext();
+      unsubscribeHealth();
       aggregator.stop();
     };
   }, [aggregator]);
@@ -113,8 +143,34 @@ export function WorkspaceContextProvider({
     void aggregator.refresh({ listeningState: listeningPulse });
   }, [aggregator, listeningPulse, simulateListening]);
 
+  const runtime = useMemo<WorkspaceRuntime>(
+    () => ({
+      context,
+      aggregator,
+      providers: aggregator.getProviders(),
+      providerHealth,
+      lastRefreshedAt,
+      refresh: async (listeningState?: ListeningState) => {
+        await aggregator.refresh(
+          listeningState !== undefined ? { listeningState } : {},
+        );
+      },
+      setSimulateListening,
+      simulateListening,
+    }),
+    [
+      aggregator,
+      context,
+      lastRefreshedAt,
+      providerHealth,
+      simulateListening,
+    ],
+  );
+
   return (
-    <WorkspaceContextReact.Provider value={context}>{children}</WorkspaceContextReact.Provider>
+    <WorkspaceRuntimeReact.Provider value={runtime}>
+      <WorkspaceContextReact.Provider value={context}>{children}</WorkspaceContextReact.Provider>
+    </WorkspaceRuntimeReact.Provider>
   );
 }
 
@@ -129,4 +185,20 @@ export function useWorkspaceContext(): WorkspaceContext {
   }
 
   return context;
+}
+
+/**
+ * Full runtime handle for diagnostics (Dev Console).
+ * Production UI should prefer `useWorkspaceContext` only.
+ */
+export function useWorkspaceRuntime(): WorkspaceRuntime {
+  const runtime = useContext(WorkspaceRuntimeReact);
+
+  if (runtime === null) {
+    throw new Error(
+      'useWorkspaceRuntime must be used within a WorkspaceContextProvider',
+    );
+  }
+
+  return runtime;
 }

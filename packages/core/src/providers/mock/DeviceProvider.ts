@@ -18,6 +18,8 @@ export interface MockDeviceProviderOptions extends FormatTimeOptions {
 /** Mock device vitals + clock — no sensors or voice stack. */
 export class MockDeviceProvider implements DeviceProvider {
   readonly id = 'mock.device';
+  readonly name = 'Device Mock Provider';
+  readonly mode = 'mock' as const;
   readonly pollIntervalMs = 15_000;
 
   private readonly locale: string | undefined;
@@ -40,6 +42,18 @@ export class MockDeviceProvider implements DeviceProvider {
 
   setListeningState(state: ListeningState): void {
     this.listeningState = state;
+  }
+
+  getListeningState(): ListeningState {
+    return this.listeningState;
+  }
+
+  /** Cycle idle → listening → processing → idle. */
+  toggleListeningState(): ListeningState {
+    const order: ListeningState[] = ['idle', 'listening', 'processing'];
+    const index = order.indexOf(this.listeningState);
+    this.listeningState = order[(index + 1) % order.length] ?? 'idle';
+    return this.listeningState;
   }
 
   getDeviceSnapshot(_now: Date): DeviceInfo {

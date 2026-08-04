@@ -3,6 +3,7 @@ import type {
   DeviceInfo,
   InternetStatus,
   ListeningState,
+  ProviderMode,
   Reminder,
   WeatherSnapshot,
 } from '@jarvis/shared';
@@ -34,6 +35,12 @@ export interface ProviderPatch {
 export interface ContextProvider {
   /** Stable provider id, e.g. "mock.calendar", "google.calendar". */
   readonly id: string;
+
+  /** Human-readable diagnostics label. Defaults are derived from `id` when omitted. */
+  readonly name?: string;
+
+  /** Whether this adapter is fixture-backed or live. Defaults derived from `id`. */
+  readonly mode?: ProviderMode;
 
   /**
    * Suggested poll interval in ms.

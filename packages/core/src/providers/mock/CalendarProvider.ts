@@ -6,9 +6,67 @@ import { atLocalTime } from '../../time/formatTime.js';
 /** Mock calendar — no Google/Microsoft connection. */
 export class MockCalendarProvider implements CalendarProvider {
   readonly id = 'mock.calendar';
+  readonly name = 'Calendar Mock Provider';
+  readonly mode = 'mock' as const;
   readonly pollIntervalMs = 60_000;
 
+  private events: CalendarEvent[] | null = null;
+  private cleared = false;
+
   getUpcomingEvents(now: Date): CalendarEvent[] {
+    if (this.cleared) {
+      return [];
+    }
+
+    if (this.events) {
+      return this.events.map((event) => ({ ...event }));
+    }
+
+    return this.defaultEvents(now);
+  }
+
+  /** Replace upcoming events (diagnostics only). */
+  setEvents(events: CalendarEvent[]): void {
+    this.cleared = false;
+    this.events = events.map((event) => ({ ...event }));
+  }
+
+  /** Clear all upcoming events. */
+  clearEvents(): void {
+    this.cleared = true;
+    this.events = [];
+  }
+
+  /** Restore built-in fixture events. */
+  resetEvents(): void {
+    this.cleared = false;
+    this.events = null;
+  }
+
+  /**
+   * Inject a meeting starting in ~10 minutes from `now`.
+   * Useful for meeting-context demos.
+   */
+  simulateUpcomingMeeting(now: Date = new Date()): void {
+    const starts = new Date(now.getTime() + 10 * 60_000);
+    const ends = new Date(starts.getTime() + 30 * 60_000);
+
+    this.setEvents([
+      {
+        id: 'mock-event-simulated',
+        title: 'Simulated Standup',
+        startsAt: starts.toISOString(),
+        endsAt: ends.toISOString(),
+        location: 'Debug Room',
+      },
+    ]);
+  }
+
+  fetch(now: Date): ProviderPatch {
+    return { upcomingEvents: this.getUpcomingEvents(now) };
+  }
+
+  private defaultEvents(now: Date): CalendarEvent[] {
     return [
       {
         id: 'mock-event-design',
@@ -24,10 +82,6 @@ export class MockCalendarProvider implements CalendarProvider {
         endsAt: atLocalTime(now, 12, 0),
       },
     ];
-  }
-
-  fetch(now: Date): ProviderPatch {
-    return { upcomingEvents: this.getUpcomingEvents(now) };
   }
 }
 

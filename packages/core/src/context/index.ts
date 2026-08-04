@@ -3,6 +3,7 @@ export type {
   AggregateOptions,
   ContextAggregatorOptions,
   ContextListener,
+  ProviderHealthListener,
 } from './ContextAggregator.js';
 
 export type {
@@ -14,6 +15,12 @@ export type {
   ReminderProvider,
   WeatherProvider,
 } from './Provider.js';
+
+export {
+  createInitialProviderHealth,
+  resolveProviderMode,
+  resolveProviderName,
+} from './providerHealth.js';
 
 export {
   createEmptyWorkspaceContext,

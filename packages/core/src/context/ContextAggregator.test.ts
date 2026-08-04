@@ -101,4 +101,49 @@ describe('ContextAggregator', () => {
     const context = aggregator.getContext();
     expect(Object.isFrozen(context)).toBe(true);
   });
+
+  it('tracks provider health and refresh timestamp', async () => {
+    const aggregator = new ContextAggregator({
+      providers: createMockProviders(),
+      now: () => new Date('2026-08-05T08:15:00'),
+    });
+
+    expect(aggregator.getLastRefreshedAt()).toBeNull();
+    expect(aggregator.getProviderHealth().every((row) => row.status === 'unknown')).toBe(
+      true,
+    );
+
+    await aggregator.refresh();
+
+    expect(aggregator.getLastRefreshedAt()).toBeInstanceOf(Date);
+    expect(aggregator.getProviders()).toHaveLength(5);
+
+    const health = aggregator.getProviderHealth();
+    expect(health.map((row) => row.name)).toContain('Calendar Mock Provider');
+    expect(health.every((row) => row.status === 'healthy')).toBe(true);
+    expect(health.every((row) => row.mode === 'mock')).toBe(true);
+    expect(health.every((row) => typeof row.latency === 'number')).toBe(true);
+  });
+
+  it('marks a provider down when fetch throws without failing aggregation', async () => {
+    const failing: ContextProvider = {
+      id: 'mock.broken',
+      name: 'Broken Mock Provider',
+      mode: 'mock',
+      fetch: () => {
+        throw new Error('provider boom');
+      },
+    };
+
+    const aggregator = new ContextAggregator({
+      providers: [failing],
+      now: () => new Date('2026-08-05T08:15:00'),
+    });
+
+    await aggregator.refresh();
+
+    const health = aggregator.getProviderHealth()[0];
+    expect(health?.status).toBe('down');
+    expect(health?.error).toBe('provider boom');
+  });
 });

@@ -2,17 +2,45 @@ import type { WeatherSnapshot } from '@jarvis/shared';
 
 import type { ProviderPatch, WeatherProvider } from '../../context/Provider.js';
 
+const WEATHER_FIXTURES: WeatherSnapshot[] = [
+  { temperature: '22°', condition: 'Cloudy', location: 'Local' },
+  { temperature: '18°', condition: 'Rain', location: 'Local' },
+  { temperature: '27°', condition: 'Sunny', location: 'Local' },
+  { temperature: '14°', condition: 'Windy', location: 'Local' },
+  { temperature: '9°', condition: 'Fog', location: 'Local' },
+  { temperature: '31°', condition: 'Clear', location: 'Local' },
+];
+
 /** Mock weather — no external API. */
 export class MockWeatherProvider implements WeatherProvider {
   readonly id = 'mock.weather';
+  readonly name = 'Weather Mock Provider';
+  readonly mode = 'mock' as const;
   readonly pollIntervalMs = 300_000;
 
+  private weather: WeatherSnapshot = { ...WEATHER_FIXTURES[0]! };
+  private fixtureIndex = 0;
+
   getWeather(_now: Date): WeatherSnapshot {
-    return {
-      temperature: '22°',
-      condition: 'Cloudy',
-      location: 'Local',
-    };
+    return { ...this.weather };
+  }
+
+  /** Replace the weather snapshot (diagnostics only). */
+  setWeather(weather: WeatherSnapshot): void {
+    this.weather = { ...weather };
+  }
+
+  /** Cycle through fixture weather conditions. */
+  randomizeWeather(): WeatherSnapshot {
+    this.fixtureIndex = (this.fixtureIndex + 1) % WEATHER_FIXTURES.length;
+    this.weather = { ...WEATHER_FIXTURES[this.fixtureIndex]! };
+    return this.getWeather(new Date());
+  }
+
+  /** Restore the default cloudy fixture. */
+  resetWeather(): void {
+    this.fixtureIndex = 0;
+    this.weather = { ...WEATHER_FIXTURES[0]! };
   }
 
   fetch(now: Date): ProviderPatch {

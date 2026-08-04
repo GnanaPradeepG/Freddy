@@ -1,4 +1,4 @@
-import type { ListeningState, WorkspaceContext } from '@jarvis/shared';
+import type { ListeningState, ProviderHealth, WorkspaceContext } from '@jarvis/shared';
 
 import {
   animationIntensityForPeriod,
@@ -9,6 +9,7 @@ import { IntervalScheduler } from '../scheduler/IntervalScheduler.js';
 import { formatCurrentDate, formatCurrentTime } from '../time/formatTime.js';
 
 import type { ContextProvider, ProviderPatch } from './Provider.js';
+import { createInitialProviderHealth } from './providerHealth.js';
 import { createEmptyWorkspaceContext, finalizeWorkspaceContext } from './WorkspaceContext.js';
 
 export interface AggregateOptions {
@@ -30,6 +31,7 @@ export interface ContextAggregatorOptions {
 }
 
 export type ContextListener = (context: Readonly<WorkspaceContext>) => void;
+export type ProviderHealthListener = (health: readonly ProviderHealth[]) => void;
 
 const DEFAULT_POLL_MS = 30_000;
 
@@ -39,6 +41,7 @@ const DEFAULT_POLL_MS = 30_000;
  * - Initializes providers
  * - Requests updates (poll and/or push)
  * - Merges provider patches into one immutable WorkspaceContext
+ * - Tracks ProviderHealth for diagnostics
  * - Notifies subscribers when data changes
  *
  * The UI never talks to providers — only to this aggregator.
@@ -48,18 +51,26 @@ export class ContextAggregator {
   private readonly pollIntervalMs: number;
   private readonly nowFn: () => Date;
   private readonly listeners = new Set<ContextListener>();
+  private readonly healthListeners = new Set<ProviderHealthListener>();
   private readonly scheduler = new IntervalScheduler();
   private readonly pushUnsubscribers: Array<() => void> = [];
+  private readonly providerHealth = new Map<string, ProviderHealth>();
 
   private context: WorkspaceContext;
   private running = false;
   private refreshInFlight: Promise<WorkspaceContext> | null = null;
+  private lastRefreshedAt: Date | null = null;
+  private clockOverride: Date | null = null;
 
   constructor(options: ContextAggregatorOptions = {}) {
     this.providers = options.providers ?? [];
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_MS;
     this.nowFn = options.now ?? (() => new Date());
     this.context = options.initialContext ?? createEmptyWorkspaceContext(this.nowFn());
+
+    for (const provider of this.providers) {
+      this.providerHealth.set(provider.id, createInitialProviderHealth(provider));
+    }
   }
 
   /** Current immutable snapshot. */
@@ -67,11 +78,49 @@ export class ContextAggregator {
     return this.context;
   }
 
+  /** Registered providers (read-only). */
+  getProviders(): readonly ContextProvider[] {
+    return this.providers;
+  }
+
+  /** Latest health snapshot for every registered provider. */
+  getProviderHealth(): readonly ProviderHealth[] {
+    return this.providers.map(
+      (provider) => this.providerHealth.get(provider.id) ?? createInitialProviderHealth(provider),
+    );
+  }
+
+  /** Timestamp of the last completed refresh/publish, or null before first refresh. */
+  getLastRefreshedAt(): Date | null {
+    return this.lastRefreshedAt;
+  }
+
+  /**
+   * Override the aggregator's clock (diagnostics / demos).
+   * Pass `null` to restore the live clock source.
+   */
+  setClockOverride(now: Date | null): void {
+    this.clockOverride = now;
+  }
+
+  /** Active clock override, if any. */
+  getClockOverride(): Date | null {
+    return this.clockOverride;
+  }
+
   /** Subscribe to context changes. Returns unsubscribe. */
   subscribe(listener: ContextListener): () => void {
     this.listeners.add(listener);
     return () => {
       this.listeners.delete(listener);
+    };
+  }
+
+  /** Subscribe to provider health changes. Returns unsubscribe. */
+  subscribeHealth(listener: ProviderHealthListener): () => void {
+    this.healthListeners.add(listener);
+    return () => {
+      this.healthListeners.delete(listener);
     };
   }
 
@@ -148,13 +197,48 @@ export class ContextAggregator {
 
   /** One-shot merge without starting the scheduler (tests / SSR seed). */
   async aggregate(options: AggregateOptions = {}): Promise<WorkspaceContext> {
-    const now = options.now ?? this.nowFn();
+    const now = options.now ?? this.resolveNow();
     const patches = await Promise.all(
-      this.providers.map((provider) => Promise.resolve(provider.fetch(now))),
+      this.providers.map((provider) => this.fetchProvider(provider, now)),
     );
 
+    this.publishHealth();
     const merged = this.mergePatches(now, patches, options.listeningState);
     return finalizeWorkspaceContext(merged);
+  }
+
+  private async fetchProvider(provider: ContextProvider, now: Date): Promise<ProviderPatch> {
+    const started = nowMs();
+    const base = this.providerHealth.get(provider.id) ?? createInitialProviderHealth(provider);
+
+    try {
+      const patch = await Promise.resolve(provider.fetch(now));
+      const latency = Math.max(0, Math.round(nowMs() - started));
+
+      this.providerHealth.set(provider.id, {
+        id: base.id,
+        name: base.name,
+        mode: base.mode,
+        status: 'healthy',
+        lastUpdated: new Date().toISOString(),
+        latency,
+      });
+
+      return patch;
+    } catch (error) {
+      const latency = Math.max(0, Math.round(nowMs() - started));
+      const message = error instanceof Error ? error.message : String(error);
+
+      this.providerHealth.set(provider.id, {
+        ...base,
+        status: 'down',
+        lastUpdated: new Date().toISOString(),
+        latency,
+        error: message,
+      });
+
+      return {};
+    }
   }
 
   private applyPushPatch(patch: ProviderPatch): void {
@@ -162,7 +246,7 @@ export class ContextAggregator {
       return;
     }
 
-    const now = this.nowFn();
+    const now = this.resolveNow();
     const base = { ...this.context, now };
     const merged = this.mergePatches(now, [this.contextToPatch(base), patch]);
     const next = finalizeWorkspaceContext(merged);
@@ -254,10 +338,23 @@ export class ContextAggregator {
 
   private publish(next: WorkspaceContext): void {
     this.context = Object.freeze({ ...next });
+    this.lastRefreshedAt = new Date();
 
     for (const listener of this.listeners) {
       listener(this.context);
     }
+  }
+
+  private publishHealth(): void {
+    const snapshot = this.getProviderHealth();
+
+    for (const listener of this.healthListeners) {
+      listener(snapshot);
+    }
+  }
+
+  private resolveNow(): Date {
+    return this.clockOverride ?? this.nowFn();
   }
 
   private resolvePollInterval(): number {
@@ -271,6 +368,12 @@ export class ContextAggregator {
 
     return Math.min(this.pollIntervalMs, ...providerIntervals);
   }
+}
+
+function nowMs(): number {
+  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
 }
 
 /** Convenience factory. */

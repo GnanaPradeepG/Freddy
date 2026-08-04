@@ -7,11 +7,11 @@ import { cn } from '../lib/utils.js';
 const displayTextVariants = cva('tracking-[-0.03em]', {
   variants: {
     size: {
-      hero: 'text-[clamp(2.75rem,8vw,5.5rem)] font-light leading-[1.05]',
-      display: 'text-[clamp(3.5rem,12vw,7.5rem)] font-extralight leading-[0.95] tabular-nums',
-      title: 'text-[clamp(1.75rem,4.5vw,2.75rem)] font-light leading-tight',
-      body: 'text-[clamp(1.05rem,2.2vw,1.35rem)] font-light leading-relaxed',
-      quiet: 'text-[clamp(0.95rem,1.8vw,1.15rem)] font-light leading-relaxed',
+      hero: 'text-[length:var(--type-hero)] font-light leading-[1.05]',
+      display: 'text-[length:var(--type-display)] font-extralight leading-[0.95] tabular-nums',
+      title: 'text-[length:var(--type-title)] font-light leading-tight',
+      body: 'text-[length:var(--type-body)] font-light leading-relaxed',
+      quiet: 'text-[length:var(--type-quiet)] font-light leading-relaxed',
     },
     tone: {
       primary: 'text-ambient-primary',

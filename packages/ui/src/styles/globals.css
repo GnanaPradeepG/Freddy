@@ -53,6 +53,51 @@
   --font-display: 'Outfit', 'Avenir Next', 'Segoe UI', sans-serif;
   --font-body: 'Outfit', 'Avenir Next', 'Segoe UI', sans-serif;
   --font-data: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+  /* Adaptive workspace profile tokens — portrait-monitor defaults (portrait-first) */
+  --profile-readable-width: min(100%, 42rem);
+  --spacing-xs: 0.375rem;
+  --spacing-sm: 0.75rem;
+  --spacing-md: 1.25rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 3rem;
+  --spacing-region-x: clamp(1.5rem, 5vw, 3.5rem);
+  --spacing-region-y: clamp(0.75rem, 2vh, 1.5rem);
+  --spacing-gap: 1.25rem;
+  --spacing-status-gap: 1.25rem;
+  --type-hero: clamp(2.75rem, 8vw, 5.5rem);
+  --type-display: clamp(3.5rem, 12vw, 7.5rem);
+  --type-title: clamp(1.75rem, 4.5vw, 2.75rem);
+  --type-body: clamp(1.05rem, 2.2vw, 1.35rem);
+  --type-quiet: clamp(0.95rem, 1.8vw, 1.15rem);
+  --type-label: 0.7rem;
+  --animation-duration-multiplier: 1;
+  --animation-entrance-duration: 900ms;
+  --animation-max-concurrent: 8;
+
+  /* Ambient state engine — period theme (afternoon defaults) */
+  --ambient-atmosphere-gradient: radial-gradient(
+      ellipse 80% 55% at 50% 18%,
+      rgba(88, 112, 138, 0.16) 0%,
+      transparent 58%
+    ),
+    radial-gradient(ellipse 60% 40% at 70% 80%, rgba(60, 72, 90, 0.12) 0%, transparent 55%);
+  --ambient-drift-glow: rgba(120, 148, 172, 0.08);
+  --ambient-canvas-bg: hsl(230 18% 5%);
+  --ambient-intensity-multiplier: 1;
+  --ambient-breathe-duration: 8s;
+}
+
+/* Smooth period transitions — theme tokens interpolate over ~800ms */
+.ambient-state-root {
+  transition:
+    background-color 800ms var(--ease-ambient),
+    color 800ms var(--ease-ambient);
+}
+
+.ambient-state-root[data-ambient-transitioning='true'] .text-ambient-primary,
+.ambient-state-root[data-ambient-transitioning='true'] .text-ambient-secondary {
+  transition: color 800ms var(--ease-ambient);
 }
 
 @theme inline {

@@ -2,31 +2,25 @@ import {
   AmbientEntrance,
   AmbientSurface,
   DisplayText,
+  detectAmbientPeriod,
+  greetingForPeriod,
+  useAmbientState,
 } from '@jarvis/ui';
+import { useWorkspaceContext } from '@jarvis/context';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
 
 interface GreetingConfig {
   name?: string;
 }
 
-function getGreeting(date: Date): string {
-  const hour = date.getHours();
-
-  if (hour < 12) {
-    return 'Good Morning';
-  }
-
-  if (hour < 18) {
-    return 'Good Afternoon';
-  }
-
-  return 'Good Evening';
-}
-
 export function GreetingWidget({ config, instanceId }: WorkspaceWidgetProps) {
   const { name } = config as GreetingConfig;
-  const greeting = getGreeting(new Date());
-  const message = name ? `${greeting}, ${name}` : greeting;
+  const { now } = useWorkspaceContext();
+  const { isTransitioning } = useAmbientState();
+
+  const baseGreeting = greetingForPeriod(detectAmbientPeriod(now));
+  const message =
+    name && !baseGreeting.includes(name) ? `${baseGreeting}, ${name}` : baseGreeting;
 
   return (
     <AmbientEntrance delayMs={80}>
@@ -36,7 +30,13 @@ export function GreetingWidget({ config, instanceId }: WorkspaceWidgetProps) {
         testId={`greeting-widget-${instanceId}`}
         variant="bare"
       >
-        <DisplayText as="h1" size="hero">
+        <DisplayText
+          as="h1"
+          {...(isTransitioning
+            ? { className: 'opacity-80 transition-opacity duration-700' }
+            : {})}
+          size="hero"
+        >
           {message}
         </DisplayText>
       </AmbientSurface>

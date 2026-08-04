@@ -20,7 +20,9 @@ export default defineConfig({
     sourcemap: false,
   },
   server: {
-    port: 5173,
+    // Avoid 5173 (work), 6000 (Chrome ERR_UNSAFE_PORT), 7000 (macOS AirPlay).
+    port: 4000,
+    strictPort: true,
     host: true,
   },
 });

@@ -13,7 +13,7 @@ const ambientSurfaceVariants = cva('h-full w-full', {
     },
     padding: {
       none: 'p-0',
-      region: 'px-[clamp(1.5rem,5vw,3.5rem)] py-[clamp(0.75rem,2vh,1.5rem)]',
+      region: 'px-[length:var(--spacing-region-x)] py-[length:var(--spacing-region-y)]',
       compact: 'px-4 py-3',
     },
     align: {

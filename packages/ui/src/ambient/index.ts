@@ -18,3 +18,9 @@ export type { StatusBarProps } from './StatusBar.js';
 
 export { StatusItem } from './StatusItem.js';
 export type { StatusItemProps, StatusTone } from './StatusItem.js';
+
+export { StatusMessage } from './StatusMessage.js';
+export type { StatusMessageProps } from './StatusMessage.js';
+
+export { ListeningIndicator, listeningToneForState } from './ListeningIndicator.js';
+export type { ListeningIndicatorProps } from './ListeningIndicator.js';

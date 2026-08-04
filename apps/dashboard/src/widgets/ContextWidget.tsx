@@ -1,8 +1,5 @@
-import {
-  AmbientEntrance,
-  AmbientSurface,
-  DisplayText,
-} from '@jarvis/ui';
+import { AmbientEntrance, AmbientSurface, DisplayText, useAmbientState } from '@jarvis/ui';
+import { deriveContextMessage, useWorkspaceContext } from '@jarvis/context';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
 
 interface ContextConfig {
@@ -10,7 +7,10 @@ interface ContextConfig {
 }
 
 export function ContextWidget({ config, instanceId }: WorkspaceWidgetProps) {
-  const { message = 'Nothing important right now.' } = config as ContextConfig;
+  const { message } = config as ContextConfig;
+  const context = useWorkspaceContext();
+  const { isTransitioning } = useAmbientState();
+  const text = message ?? deriveContextMessage(context);
 
   return (
     <AmbientEntrance delayMs={360}>
@@ -20,8 +20,18 @@ export function ContextWidget({ config, instanceId }: WorkspaceWidgetProps) {
         testId={`context-widget-${instanceId}`}
         variant="bare"
       >
-        <DisplayText size="body" tone="secondary">
-          {message}
+        <DisplayText
+          as="p"
+          className={
+            isTransitioning
+              ? 'opacity-70 transition-opacity duration-700 ease-out'
+              : 'opacity-100 transition-opacity duration-700 ease-out'
+          }
+          data-testid={`status-message-${instanceId}`}
+          size="body"
+          tone="secondary"
+        >
+          {text}
         </DisplayText>
       </AmbientSurface>
     </AmbientEntrance>

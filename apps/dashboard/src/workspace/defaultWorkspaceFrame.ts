@@ -58,9 +58,7 @@ export const defaultWorkspaceFrame: WorkspaceFrame = {
       zIndex: 10,
       visibility: 'visible',
       emphasis: 'normal',
-      config: {
-        message: 'Nothing important right now.',
-      },
+      config: {},
     },
     {
       instanceId: 'focus-1',
@@ -69,9 +67,7 @@ export const defaultWorkspaceFrame: WorkspaceFrame = {
       zIndex: 5,
       visibility: 'visible',
       emphasis: 'normal',
-      config: {
-        label: 'Focus space',
-      },
+      config: {},
     },
     {
       instanceId: 'status-1',
@@ -80,11 +76,7 @@ export const defaultWorkspaceFrame: WorkspaceFrame = {
       zIndex: 30,
       visibility: 'visible',
       emphasis: 'normal',
-      config: {
-        internet: 'Online',
-        listening: 'Idle',
-        temperature: '22°',
-      },
+      config: {},
     },
   ],
   animations: {

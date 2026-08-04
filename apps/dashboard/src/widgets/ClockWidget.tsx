@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
-
 import {
   AmbientEntrance,
   AmbientSurface,
   DisplayText,
 } from '@jarvis/ui';
+import { useWorkspaceContext } from '@jarvis/context';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
 
 interface ClockConfig {
@@ -13,12 +12,12 @@ interface ClockConfig {
   locale?: string;
 }
 
-interface ClockState {
-  time: string;
-  date: string;
-}
-
-function formatClock(date: Date, format24h: boolean, showSeconds: boolean, locale?: string): ClockState {
+function formatClock(
+  date: Date,
+  format24h: boolean,
+  showSeconds: boolean,
+  locale?: string,
+): { time: string; date: string } {
   const time = date.toLocaleTimeString(locale, {
     hour: 'numeric',
     minute: '2-digit',
@@ -37,17 +36,12 @@ function formatClock(date: Date, format24h: boolean, showSeconds: boolean, local
 
 export function ClockWidget({ config, instanceId }: WorkspaceWidgetProps) {
   const { format24h = false, showSeconds = false, locale } = config as ClockConfig;
-  const [clock, setClock] = useState<ClockState>(() =>
-    formatClock(new Date(), format24h, showSeconds, locale),
-  );
+  const { now, currentTime, currentDate } = useWorkspaceContext();
 
-  useEffect(() => {
-    const update = () => setClock(formatClock(new Date(), format24h, showSeconds, locale));
-    update();
-
-    const interval = window.setInterval(update, showSeconds ? 1000 : 30_000);
-    return () => window.clearInterval(interval);
-  }, [format24h, showSeconds, locale]);
+  const clock =
+    format24h || showSeconds || locale
+      ? formatClock(now, format24h, showSeconds, locale)
+      : { time: currentTime, date: currentDate };
 
   return (
     <AmbientEntrance delayMs={220}>

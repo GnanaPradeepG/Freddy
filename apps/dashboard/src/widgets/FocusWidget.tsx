@@ -3,6 +3,7 @@ import {
   AmbientSurface,
   BreathingPresence,
 } from '@jarvis/ui';
+import { deriveFocusLabel, useWorkspaceContext } from '@jarvis/context';
 import type { WorkspaceWidgetProps } from '@jarvis/shared';
 
 interface FocusConfig {
@@ -11,7 +12,9 @@ interface FocusConfig {
 
 /** Large empty breathing area — reserved for future AI conversation. */
 export function FocusWidget({ config, instanceId }: WorkspaceWidgetProps) {
-  const { label = 'Focus space' } = config as FocusConfig;
+  const { label } = config as FocusConfig;
+  const context = useWorkspaceContext();
+  const focusLabel = label ?? deriveFocusLabel(context);
 
   return (
     <AmbientEntrance delayMs={480} durationMs={1100}>
@@ -21,7 +24,7 @@ export function FocusWidget({ config, instanceId }: WorkspaceWidgetProps) {
         testId={`focus-widget-${instanceId}`}
         variant="bare"
       >
-        <BreathingPresence label={label} />
+        <BreathingPresence label={focusLabel} />
       </AmbientSurface>
     </AmbientEntrance>
   );

@@ -16,11 +16,11 @@ export function AmbientEntrance({
   children,
   className,
   delayMs = 0,
-  durationMs = 900,
+  durationMs,
 }: AmbientEntranceProps) {
   const style = {
     '--ambient-delay': `${delayMs}ms`,
-    '--ambient-duration': `${durationMs}ms`,
+    '--ambient-duration': durationMs ? `${durationMs}ms` : 'var(--animation-entrance-duration)',
     animationName: 'ambient-enter',
     animationDuration: 'var(--ambient-duration)',
     animationTimingFunction: 'var(--ease-ambient)',

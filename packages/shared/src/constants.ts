@@ -8,4 +8,4 @@ export const API_VERSION = 'v1' as const;
 export const DEFAULT_API_PORT = 3001 as const;
 
 /** Default dashboard dev server port. */
-export const DEFAULT_DASHBOARD_PORT = 5173 as const;
+export const DEFAULT_DASHBOARD_PORT = 4000 as const;

@@ -16,7 +16,27 @@ export type {
   WorkspaceFrame,
 } from './WorkspaceFrame.js';
 
+export type {
+  AnimationScale,
+  SpacingScale,
+  TypographyScale,
+  ViewportMetrics,
+  WidgetSizingHints,
+  WorkspaceDensity,
+  WorkspaceProfile,
+  WorkspaceProfileId,
+} from './WorkspaceProfile.js';
+
 export type { WorkspaceWidgetProps } from './WorkspaceWidget.js';
+
+export type {
+  CalendarEvent,
+  InternetStatus,
+  ListeningState,
+  Reminder,
+  WeatherSnapshot,
+  WorkspaceContext,
+} from './WorkspaceContext.js';
 
 export {
   boundsToStyle,

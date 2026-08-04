@@ -16,7 +16,7 @@ export function StatusBar({ items, className, children, testId }: StatusBarProps
   return (
     <div
       className={cn(
-        'flex h-full w-full items-center justify-between gap-4 px-[clamp(1.5rem,5vw,3.5rem)]',
+        'flex h-full w-full items-center justify-between gap-[length:var(--spacing-status-gap)] px-[length:var(--spacing-region-x)]',
         className,
       )}
       data-testid={testId}

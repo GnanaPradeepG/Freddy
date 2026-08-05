@@ -15,6 +15,8 @@ export interface BaseProviderOptions {
   type: ProviderType;
   mode: ProviderMode;
   capabilities: readonly ProviderCapability[];
+  version?: string;
+  icon?: string;
   pollIntervalMs?: number;
 }
 
@@ -27,6 +29,8 @@ export abstract class BaseProvider implements Provider {
   readonly name: string;
   readonly type: ProviderType;
   readonly mode: ProviderMode;
+  readonly version: string;
+  readonly icon: string;
   readonly pollIntervalMs?: number;
 
   private readonly declaredCapabilities: readonly ProviderCapability[];
@@ -44,6 +48,8 @@ export abstract class BaseProvider implements Provider {
     this.name = options.name;
     this.type = options.type;
     this.mode = options.mode;
+    this.version = options.version ?? '0.1.0';
+    this.icon = options.icon ?? defaultIconForType(options.type);
     this.declaredCapabilities = options.capabilities;
     if (options.pollIntervalMs !== undefined) {
       this.pollIntervalMs = options.pollIntervalMs;
@@ -207,4 +213,29 @@ function nowMs(): number {
   return typeof performance !== 'undefined' && typeof performance.now === 'function'
     ? performance.now()
     : Date.now();
+}
+
+function defaultIconForType(type: ProviderType): string {
+  switch (type) {
+    case 'google':
+      return 'G';
+    case 'microsoft':
+      return 'M';
+    case 'apple':
+      return 'A';
+    case 'spotify':
+      return 'S';
+    case 'weather':
+      return 'W';
+    case 'home-assistant':
+      return 'H';
+    case 'raspberry-pi':
+      return 'π';
+    case 'ai':
+      return 'AI';
+    case 'mock':
+      return '·';
+    default:
+      return '◇';
+  }
 }

@@ -28,6 +28,8 @@ export class GoogleCalendarProvider extends BaseProvider implements CalendarProv
       type: 'google',
       mode: 'real',
       capabilities: ['calendar'],
+      version: '0.1.0',
+      icon: 'G',
       pollIntervalMs: 60_000,
     });
   }

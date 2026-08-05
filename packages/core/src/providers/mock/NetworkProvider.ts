@@ -14,6 +14,8 @@ export class MockNetworkProvider extends BaseProvider implements NetworkProvider
       type: 'mock',
       mode: 'mock',
       capabilities: ['network'],
+      version: '0.1.0',
+      icon: 'N',
       pollIntervalMs: 30_000,
     });
   }

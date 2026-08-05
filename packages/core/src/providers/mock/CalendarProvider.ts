@@ -16,6 +16,8 @@ export class MockCalendarProvider extends BaseProvider implements CalendarProvid
       type: 'mock',
       mode: 'mock',
       capabilities: ['calendar'],
+      version: '0.1.0',
+      icon: 'C',
       pollIntervalMs: 60_000,
     });
   }

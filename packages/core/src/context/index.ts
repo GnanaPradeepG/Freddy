@@ -27,6 +27,24 @@ export {
 export type { ProviderRegistryOptions } from './ProviderRegistry.js';
 
 export {
+  createProviderSettings,
+  ProviderSettings,
+} from './ProviderSettings.js';
+export type {
+  ProviderSettingsListener,
+  ProviderSettingsOptions,
+} from './ProviderSettings.js';
+
+export {
+  createProviderManager,
+  ProviderManager,
+} from './ProviderManager.js';
+export type {
+  InstalledProvidersListener,
+  ProviderManagerOptions,
+} from './ProviderManager.js';
+
+export {
   createInitialProviderHealth,
   resolveProviderMode,
   resolveProviderName,

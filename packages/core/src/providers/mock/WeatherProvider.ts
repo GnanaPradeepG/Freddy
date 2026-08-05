@@ -24,6 +24,8 @@ export class MockWeatherProvider extends BaseProvider implements WeatherProvider
       type: 'mock',
       mode: 'mock',
       capabilities: ['weather'],
+      version: '0.1.0',
+      icon: 'W',
       pollIntervalMs: 300_000,
     });
   }

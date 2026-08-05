@@ -2,11 +2,20 @@ import {
   ContextAggregator,
   createDefaultProviderRegistry,
   createEmptyWorkspaceContext,
+  createProviderManager,
   createProviderRegistry,
+  createProviderSettings,
   type Provider,
+  type ProviderManager,
   type ProviderRegistry,
+  type ProviderSettings,
 } from '@jarvis/core';
-import type { ListeningState, ProviderHealth, WorkspaceContext } from '@jarvis/shared';
+import type {
+  InstalledProvider,
+  ListeningState,
+  ProviderHealth,
+  WorkspaceContext,
+} from '@jarvis/shared';
 import {
   createContext,
   type ReactNode,
@@ -27,8 +36,11 @@ export interface WorkspaceRuntime {
   context: WorkspaceContext;
   aggregator: ContextAggregator;
   registry: ProviderRegistry;
+  providerManager: ProviderManager;
+  providerSettings: ProviderSettings;
   providers: readonly Provider[];
   providerHealth: readonly ProviderHealth[];
+  installedProviders: readonly InstalledProvider[];
   lastRefreshedAt: Date | null;
   refresh: (listeningState?: ListeningState) => Promise<void>;
   /** Disable the automatic listening pulse (e.g. when Dev Console takes over). */
@@ -74,9 +86,11 @@ export function WorkspaceContextProvider({
     registry ??
       (providers ? createProviderRegistry(providers) : createDefaultProviderRegistry()),
   );
+  const settingsRef = useRef(createProviderSettings());
   const aggregator = useMemo(() => {
     const options = {
       registry: registryRef.current,
+      settings: settingsRef.current,
       pollIntervalMs: tickMs,
       initialContext: createEmptyWorkspaceContext(initialDate ?? new Date()),
       ...(initialDate ? { now: () => initialDate } : {}),
@@ -84,11 +98,23 @@ export function WorkspaceContextProvider({
 
     return new ContextAggregator(options);
   }, [initialDate, tickMs]);
+  const providerManager = useMemo(
+    () =>
+      createProviderManager({
+        registry: registryRef.current,
+        aggregator,
+        settings: settingsRef.current,
+      }),
+    [aggregator],
+  );
   const [listeningPulse, setListeningPulse] = useState<ListeningState>('idle');
   const [simulateListening, setSimulateListening] = useState(simulateListeningProp);
   const [context, setContext] = useState<WorkspaceContext>(() => aggregator.getContext());
   const [providerHealth, setProviderHealth] = useState<readonly ProviderHealth[]>(() =>
     aggregator.getProviderHealth(),
+  );
+  const [installedProviders, setInstalledProviders] = useState<readonly InstalledProvider[]>(
+    () => providerManager.list(),
   );
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(() =>
     aggregator.getLastRefreshedAt(),
@@ -102,16 +128,22 @@ export function WorkspaceContextProvider({
     const unsubscribeContext = aggregator.subscribe((next) => {
       setContext(next);
       setLastRefreshedAt(aggregator.getLastRefreshedAt());
+      setInstalledProviders(providerManager.list());
     });
-    const unsubscribeHealth = aggregator.subscribeHealth(setProviderHealth);
+    const unsubscribeHealth = aggregator.subscribeHealth(() => {
+      setProviderHealth(aggregator.getProviderHealth());
+      setInstalledProviders(providerManager.list());
+    });
+    const unsubscribeInstalled = providerManager.subscribe(setInstalledProviders);
     void aggregator.start();
 
     return () => {
       unsubscribeContext();
       unsubscribeHealth();
+      unsubscribeInstalled();
       aggregator.stop();
     };
-  }, [aggregator]);
+  }, [aggregator, providerManager]);
 
   useEffect(() => {
     if (!simulateListening) {
@@ -162,8 +194,11 @@ export function WorkspaceContextProvider({
       context,
       aggregator,
       registry: aggregator.getRegistry(),
+      providerManager,
+      providerSettings: providerManager.getSettings(),
       providers: aggregator.getProviders(),
       providerHealth,
+      installedProviders,
       lastRefreshedAt,
       refresh: async (listeningState?: ListeningState) => {
         await aggregator.refresh(
@@ -176,8 +211,10 @@ export function WorkspaceContextProvider({
     [
       aggregator,
       context,
+      installedProviders,
       lastRefreshedAt,
       providerHealth,
+      providerManager,
       simulateListening,
     ],
   );

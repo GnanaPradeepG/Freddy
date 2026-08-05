@@ -16,6 +16,8 @@ export class MockReminderProvider extends BaseProvider implements ReminderProvid
       type: 'mock',
       mode: 'mock',
       capabilities: ['reminders'],
+      version: '0.1.0',
+      icon: 'R',
       pollIntervalMs: 60_000,
     });
   }

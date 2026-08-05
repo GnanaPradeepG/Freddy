@@ -10,6 +10,7 @@ import { formatCurrentDate, formatCurrentTime } from '../time/formatTime.js';
 
 import type { Provider, ProviderPatch } from './Provider.js';
 import { createProviderRegistry, type ProviderRegistry } from './ProviderRegistry.js';
+import type { ProviderSettings } from './ProviderSettings.js';
 import { createEmptyWorkspaceContext, finalizeWorkspaceContext } from './WorkspaceContext.js';
 
 export interface AggregateOptions {
@@ -30,6 +31,11 @@ export interface ContextAggregatorOptions {
    * @deprecated Prefer constructing a {@link ProviderRegistry}.
    */
   providers?: Provider[];
+  /**
+   * Optional enable/disable state. Disabled providers are skipped during
+   * connect, poll, and aggregation.
+   */
+  settings?: ProviderSettings;
   /** Default poll interval when providers omit pollIntervalMs. */
   pollIntervalMs?: number;
   /** Clock source (injectable for tests). */
@@ -57,6 +63,7 @@ const DEFAULT_POLL_MS = 30_000;
  */
 export class ContextAggregator {
   private readonly registry: ProviderRegistry;
+  private readonly settings: ProviderSettings | undefined;
   private readonly pollIntervalMs: number;
   private readonly nowFn: () => Date;
   private readonly listeners = new Set<ContextListener>();
@@ -73,6 +80,7 @@ export class ContextAggregator {
   constructor(options: ContextAggregatorOptions = {}) {
     this.registry =
       options.registry ?? createProviderRegistry(options.providers ?? []);
+    this.settings = options.settings;
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_MS;
     this.nowFn = options.now ?? (() => new Date());
     this.context = options.initialContext ?? createEmptyWorkspaceContext(this.nowFn());
@@ -81,6 +89,11 @@ export class ContextAggregator {
   /** Underlying provider registry. */
   getRegistry(): ProviderRegistry {
     return this.registry;
+  }
+
+  /** Optional provider settings used to skip disabled providers. */
+  getSettings(): ProviderSettings | undefined {
+    return this.settings;
   }
 
   /** Current immutable snapshot. */
@@ -141,9 +154,11 @@ export class ContextAggregator {
     this.running = true;
 
     await this.registry.initializeAll();
-    await this.registry.connectAll();
+    await Promise.all(
+      this.getActiveProviders().map((provider) => Promise.resolve(provider.connect())),
+    );
 
-    for (const provider of this.registry.getAll()) {
+    for (const provider of this.getActiveProviders()) {
       if (provider.subscribe) {
         this.pushUnsubscribers.push(
           provider.subscribe((patch) => {
@@ -201,7 +216,7 @@ export class ContextAggregator {
   /** One-shot merge without starting the scheduler (tests / SSR seed). */
   async aggregate(options: AggregateOptions = {}): Promise<WorkspaceContext> {
     const now = options.now ?? this.resolveNow();
-    const providers = this.registry.getAll();
+    const providers = this.getActiveProviders();
     const patches = await Promise.all(
       providers.map((provider) => this.refreshProvider(provider, now)),
     );
@@ -209,6 +224,15 @@ export class ContextAggregator {
     this.publishHealth();
     const merged = this.mergePatches(now, patches, options.listeningState);
     return finalizeWorkspaceContext(merged);
+  }
+
+  /** Registered providers that are currently enabled for aggregation. */
+  getActiveProviders(): readonly Provider[] {
+    return this.registry.getAll().filter((provider) => this.isProviderEnabled(provider.id));
+  }
+
+  private isProviderEnabled(id: string): boolean {
+    return this.settings?.isEnabled(id) ?? true;
   }
 
   private async refreshProvider(provider: Provider, now: Date): Promise<ProviderPatch> {
@@ -337,8 +361,7 @@ export class ContextAggregator {
   }
 
   private resolvePollInterval(): number {
-    const providerIntervals = this.registry
-      .getAll()
+    const providerIntervals = this.getActiveProviders()
       .map((provider) => provider.pollIntervalMs)
       .filter((value): value is number => typeof value === 'number' && value > 0);
 

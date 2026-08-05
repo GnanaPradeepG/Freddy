@@ -8,6 +8,11 @@ export type {
   ProviderStatus,
   ProviderType,
 } from './types/ProviderHealth.js';
+export type {
+  InstalledProvider,
+  ProviderSetting,
+  ProviderSettingsMap,
+} from './types/ProviderManagement.js';
 
 export type {
   ActiveContext,

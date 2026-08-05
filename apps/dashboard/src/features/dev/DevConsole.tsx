@@ -1,11 +1,12 @@
 import { createMockDebugController } from '@jarvis/core';
 import {
   getRenderableWidgets,
+  type InstalledProvider,
   type ProviderHealth,
   type ProviderStatus,
 } from '@jarvis/shared';
 import { greetingForPeriod } from '@jarvis/ui';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useWorkspaceRuntime } from '@/runtime';
 import { defaultWorkspaceFrame } from '@/workspace/defaultWorkspaceFrame';
@@ -131,16 +132,126 @@ function ProviderRow({ health }: { health: ProviderHealth }) {
   );
 }
 
+function statusLabel(provider: InstalledProvider): string {
+  if (!provider.enabled) {
+    return 'disabled';
+  }
+
+  return connectionLabel(provider.connectionState);
+}
+
+function InstalledProviderCard({
+  provider,
+  busy,
+  onRefresh,
+  onReconnect,
+  onDisable,
+  onEnable,
+}: {
+  provider: InstalledProvider;
+  busy: boolean;
+  onRefresh: () => void;
+  onReconnect: () => void;
+  onDisable: () => void;
+  onEnable: () => void;
+}) {
+  const capabilities =
+    provider.capabilities.length > 0 ? provider.capabilities.join(', ') : '—';
+
+  return (
+    <li className={styles.installedCard}>
+      <div className={styles.installedHeader}>
+        <span className={styles.installedIcon} aria-hidden="true">
+          {provider.icon}
+        </span>
+        <div className={styles.providerMeta}>
+          <span className={styles.providerName}>{provider.name}</span>
+          <span className={styles.providerDetail}>
+            v{provider.version} · {provider.id}
+          </span>
+        </div>
+        <span className={`${styles.statusDot} ${statusClass(provider.health)}`} />
+      </div>
+
+      <div className={styles.providerGrid}>
+        <span className={styles.providerDetail}>
+          <span className={styles.providerKey}>Status</span> {statusLabel(provider)}
+        </span>
+        <span className={styles.providerDetail}>
+          <span className={styles.providerKey}>Health</span> {provider.health}
+        </span>
+        <span className={styles.providerDetail}>
+          <span className={styles.providerKey}>Capabilities</span> {capabilities}
+        </span>
+        <span className={styles.providerDetail}>
+          <span className={styles.providerKey}>Last Refresh</span>{' '}
+          {formatTimestamp(provider.lastSync)}
+        </span>
+      </div>
+
+      {provider.error ? (
+        <span className={styles.providerDetail}>{provider.error}</span>
+      ) : null}
+
+      <div className={styles.installedActions}>
+        <button
+          type="button"
+          className={styles.actionButton}
+          disabled={busy || !provider.enabled}
+          onClick={onRefresh}
+        >
+          Refresh
+        </button>
+        <button
+          type="button"
+          className={styles.actionButton}
+          disabled={busy || !provider.enabled}
+          onClick={onReconnect}
+        >
+          Reconnect
+        </button>
+        {provider.enabled ? (
+          <button
+            type="button"
+            className={styles.actionButton}
+            disabled={busy}
+            onClick={onDisable}
+          >
+            Disable
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={styles.actionButton}
+            disabled={busy}
+            onClick={onEnable}
+          >
+            Enable
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
+
 /**
  * Internal Developer Console — inspect WorkspaceContext + provider health.
  * Mount only under `import.meta.env.DEV`.
  */
 export function DevConsole({ open, onClose }: DevConsoleProps) {
   const runtime = useWorkspaceRuntime();
-  const { context, providerHealth, lastRefreshedAt, setSimulateListening, aggregator } =
-    runtime;
+  const {
+    context,
+    providerHealth,
+    installedProviders,
+    providerManager,
+    lastRefreshedAt,
+    setSimulateListening,
+    aggregator,
+  } = runtime;
 
   const debug = useMemo(() => createMockDebugController(aggregator), [aggregator]);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const widgetCount = useMemo(
     () => getRenderableWidgets(defaultWorkspaceFrame).length,
@@ -153,6 +264,16 @@ export function DevConsole({ open, onClose }: DevConsoleProps) {
   const run = async (action: () => Promise<unknown>) => {
     setSimulateListening(false);
     await action();
+  };
+
+  const runProvider = async (id: string, action: () => Promise<unknown>) => {
+    setSimulateListening(false);
+    setBusyId(id);
+    try {
+      await action();
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
@@ -280,6 +401,37 @@ export function DevConsole({ open, onClose }: DevConsoleProps) {
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className={styles.section}>
+            <h3 className={styles.sectionTitle}>Installed Providers</h3>
+            <p className={styles.hint}>
+              Manage enable, disable, refresh, and reconnect. Disabled providers are
+              ignored by ContextAggregator.
+            </p>
+            <ul className={styles.list}>
+              {installedProviders.map((provider) => (
+                <InstalledProviderCard
+                  key={provider.id}
+                  provider={provider}
+                  busy={busyId === provider.id}
+                  onRefresh={() =>
+                    void runProvider(provider.id, () => providerManager.refresh(provider.id))
+                  }
+                  onReconnect={() =>
+                    void runProvider(provider.id, () =>
+                      providerManager.reconnect(provider.id),
+                    )
+                  }
+                  onDisable={() =>
+                    void runProvider(provider.id, () => providerManager.disable(provider.id))
+                  }
+                  onEnable={() =>
+                    void runProvider(provider.id, () => providerManager.enable(provider.id))
+                  }
+                />
+              ))}
+            </ul>
           </section>
 
           <section className={styles.section}>

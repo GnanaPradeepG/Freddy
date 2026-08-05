@@ -246,6 +246,43 @@
   gap: 6px;
 }
 
+.installedCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--dev-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.installedHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.installedIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--dev-border);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--dev-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.installedActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+
 .actionButton {
   appearance: none;
   border: 1px solid var(--dev-border);
@@ -262,13 +299,18 @@
     border-color 140ms ease;
 }
 
-.actionButton:hover {
+.actionButton:hover:not(:disabled) {
   background: rgba(125, 211, 252, 0.1);
   border-color: rgba(125, 211, 252, 0.35);
 }
 
-.actionButton:active {
+.actionButton:active:not(:disabled) {
   background: rgba(125, 211, 252, 0.16);
+}
+
+.actionButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .hint {

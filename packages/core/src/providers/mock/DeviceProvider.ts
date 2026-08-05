@@ -33,6 +33,8 @@ export class MockDeviceProvider extends BaseProvider implements DeviceProvider {
       type: 'mock',
       mode: 'mock',
       capabilities: ['device'],
+      version: '0.1.0',
+      icon: 'D',
       pollIntervalMs: 15_000,
     });
 

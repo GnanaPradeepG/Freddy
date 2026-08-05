@@ -51,6 +51,12 @@ export interface Provider {
   /** Whether this adapter is fixture-backed or live. */
   readonly mode: ProviderMode;
 
+  /** Semver-style adapter version for management UI. */
+  readonly version?: string;
+
+  /** Short icon key / glyph for management UI. */
+  readonly icon?: string;
+
   /**
    * Suggested poll interval in ms.
    * `0` / omitted = on-demand or push-only (aggregator still may refresh on tick).

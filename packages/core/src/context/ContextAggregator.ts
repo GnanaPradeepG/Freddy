@@ -8,8 +8,8 @@ import { deriveStatusMessage } from '../ambient/statusMessage.js';
 import { IntervalScheduler } from '../scheduler/IntervalScheduler.js';
 import { formatCurrentDate, formatCurrentTime } from '../time/formatTime.js';
 
-import type { ContextProvider, ProviderPatch } from './Provider.js';
-import { createInitialProviderHealth } from './providerHealth.js';
+import type { Provider, ProviderPatch } from './Provider.js';
+import { createProviderRegistry, type ProviderRegistry } from './ProviderRegistry.js';
 import { createEmptyWorkspaceContext, finalizeWorkspaceContext } from './WorkspaceContext.js';
 
 export interface AggregateOptions {
@@ -20,8 +20,16 @@ export interface AggregateOptions {
 }
 
 export interface ContextAggregatorOptions {
-  /** Providers contributing to WorkspaceContext. */
-  providers?: ContextProvider[];
+  /**
+   * Provider registry — preferred integration surface.
+   * When omitted, a registry is created from `providers`.
+   */
+  registry?: ProviderRegistry;
+  /**
+   * Convenience seed list. Ignored when `registry` is provided.
+   * @deprecated Prefer constructing a {@link ProviderRegistry}.
+   */
+  providers?: Provider[];
   /** Default poll interval when providers omit pollIntervalMs. */
   pollIntervalMs?: number;
   /** Clock source (injectable for tests). */
@@ -38,23 +46,23 @@ const DEFAULT_POLL_MS = 30_000;
 /**
  * Core Runtime orchestrator.
  *
- * - Initializes providers
+ * - Initializes / connects providers via {@link ProviderRegistry}
  * - Requests updates (poll and/or push)
  * - Merges provider patches into one immutable WorkspaceContext
  * - Tracks ProviderHealth for diagnostics
  * - Notifies subscribers when data changes
  *
  * The UI never talks to providers — only to this aggregator.
+ * Concrete vendor classes are invisible here — only the Provider interface.
  */
 export class ContextAggregator {
-  private readonly providers: ContextProvider[];
+  private readonly registry: ProviderRegistry;
   private readonly pollIntervalMs: number;
   private readonly nowFn: () => Date;
   private readonly listeners = new Set<ContextListener>();
   private readonly healthListeners = new Set<ProviderHealthListener>();
   private readonly scheduler = new IntervalScheduler();
   private readonly pushUnsubscribers: Array<() => void> = [];
-  private readonly providerHealth = new Map<string, ProviderHealth>();
 
   private context: WorkspaceContext;
   private running = false;
@@ -63,14 +71,16 @@ export class ContextAggregator {
   private clockOverride: Date | null = null;
 
   constructor(options: ContextAggregatorOptions = {}) {
-    this.providers = options.providers ?? [];
+    this.registry =
+      options.registry ?? createProviderRegistry(options.providers ?? []);
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_MS;
     this.nowFn = options.now ?? (() => new Date());
     this.context = options.initialContext ?? createEmptyWorkspaceContext(this.nowFn());
+  }
 
-    for (const provider of this.providers) {
-      this.providerHealth.set(provider.id, createInitialProviderHealth(provider));
-    }
+  /** Underlying provider registry. */
+  getRegistry(): ProviderRegistry {
+    return this.registry;
   }
 
   /** Current immutable snapshot. */
@@ -79,15 +89,13 @@ export class ContextAggregator {
   }
 
   /** Registered providers (read-only). */
-  getProviders(): readonly ContextProvider[] {
-    return this.providers;
+  getProviders(): readonly Provider[] {
+    return this.registry.getAll();
   }
 
   /** Latest health snapshot for every registered provider. */
   getProviderHealth(): readonly ProviderHealth[] {
-    return this.providers.map(
-      (provider) => this.providerHealth.get(provider.id) ?? createInitialProviderHealth(provider),
-    );
+    return this.registry.getHealth();
   }
 
   /** Timestamp of the last completed refresh/publish, or null before first refresh. */
@@ -124,7 +132,7 @@ export class ContextAggregator {
     };
   }
 
-  /** Start providers, perform an initial refresh, and begin polling. */
+  /** Initialize, connect, perform an initial refresh, and begin polling. */
   async start(): Promise<Readonly<WorkspaceContext>> {
     if (this.running) {
       return this.context;
@@ -132,13 +140,10 @@ export class ContextAggregator {
 
     this.running = true;
 
-    await Promise.all(
-      this.providers.map(async (provider) => {
-        await provider.start?.();
-      }),
-    );
+    await this.registry.initializeAll();
+    await this.registry.connectAll();
 
-    for (const provider of this.providers) {
+    for (const provider of this.registry.getAll()) {
       if (provider.subscribe) {
         this.pushUnsubscribers.push(
           provider.subscribe((patch) => {
@@ -158,7 +163,7 @@ export class ContextAggregator {
     return context;
   }
 
-  /** Stop polling, push subscriptions, and provider lifecycles. */
+  /** Stop polling, push subscriptions, and disconnect providers. */
   stop(): void {
     if (!this.running) {
       return;
@@ -171,9 +176,7 @@ export class ContextAggregator {
       unsubscribe();
     }
 
-    for (const provider of this.providers) {
-      void provider.stop?.();
-    }
+    void this.registry.disconnectAll();
   }
 
   /**
@@ -198,8 +201,9 @@ export class ContextAggregator {
   /** One-shot merge without starting the scheduler (tests / SSR seed). */
   async aggregate(options: AggregateOptions = {}): Promise<WorkspaceContext> {
     const now = options.now ?? this.resolveNow();
+    const providers = this.registry.getAll();
     const patches = await Promise.all(
-      this.providers.map((provider) => this.fetchProvider(provider, now)),
+      providers.map((provider) => this.refreshProvider(provider, now)),
     );
 
     this.publishHealth();
@@ -207,36 +211,11 @@ export class ContextAggregator {
     return finalizeWorkspaceContext(merged);
   }
 
-  private async fetchProvider(provider: ContextProvider, now: Date): Promise<ProviderPatch> {
-    const started = nowMs();
-    const base = this.providerHealth.get(provider.id) ?? createInitialProviderHealth(provider);
-
+  private async refreshProvider(provider: Provider, now: Date): Promise<ProviderPatch> {
     try {
-      const patch = await Promise.resolve(provider.fetch(now));
-      const latency = Math.max(0, Math.round(nowMs() - started));
-
-      this.providerHealth.set(provider.id, {
-        id: base.id,
-        name: base.name,
-        mode: base.mode,
-        status: 'healthy',
-        lastUpdated: new Date().toISOString(),
-        latency,
-      });
-
-      return patch;
-    } catch (error) {
-      const latency = Math.max(0, Math.round(nowMs() - started));
-      const message = error instanceof Error ? error.message : String(error);
-
-      this.providerHealth.set(provider.id, {
-        ...base,
-        status: 'down',
-        lastUpdated: new Date().toISOString(),
-        latency,
-        error: message,
-      });
-
+      return await Promise.resolve(provider.refresh(now));
+    } catch {
+      // Provider.health() already records the failure; keep aggregation resilient.
       return {};
     }
   }
@@ -358,7 +337,8 @@ export class ContextAggregator {
   }
 
   private resolvePollInterval(): number {
-    const providerIntervals = this.providers
+    const providerIntervals = this.registry
+      .getAll()
       .map((provider) => provider.pollIntervalMs)
       .filter((value): value is number => typeof value === 'number' && value > 0);
 
@@ -370,16 +350,13 @@ export class ContextAggregator {
   }
 }
 
-function nowMs(): number {
-  return typeof performance !== 'undefined' && typeof performance.now === 'function'
-    ? performance.now()
-    : Date.now();
-}
-
 /** Convenience factory. */
 export function createContextAggregator(
-  providers: ContextProvider[],
-  options: Omit<ContextAggregatorOptions, 'providers'> = {},
+  providers: Provider[],
+  options: Omit<ContextAggregatorOptions, 'providers' | 'registry'> = {},
 ): ContextAggregator {
-  return new ContextAggregator({ ...options, providers });
+  return new ContextAggregator({
+    ...options,
+    registry: createProviderRegistry(providers),
+  });
 }

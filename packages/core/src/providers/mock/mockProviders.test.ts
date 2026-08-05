@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { createDefaultProviders } from '../createDefaultProviders.js';
 import { createMockProviders } from './index.js';
 import { MockCalendarProvider } from './CalendarProvider.js';
 import { MockDeviceProvider } from './DeviceProvider.js';
@@ -20,16 +21,29 @@ describe('mock providers', () => {
       'mock.network',
       'mock.device',
     ]);
+    expect(providers.every((provider) => provider.capabilities().length > 0)).toBe(true);
   });
 
-  it('MockCalendarProvider emits Design Review and Client Meeting', () => {
+  it('createDefaultProviders wires Google Calendar instead of mock calendar', () => {
+    const providers = createDefaultProviders();
+    expect(providers.map((provider) => provider.id)).toEqual([
+      'google.calendar',
+      'mock.reminders',
+      'mock.weather',
+      'mock.network',
+      'mock.device',
+    ]);
+  });
+
+  it('MockCalendarProvider emits Design Review and Client Meeting', async () => {
     const provider = new MockCalendarProvider();
     const events = provider.getUpcomingEvents(now);
     expect(events[0]?.title).toBe('Design Review');
     expect(events[1]?.title).toBe('Client Meeting');
 
-    const patch = provider.fetch(now);
+    const patch = await provider.refresh(now);
     expect(patch.upcomingEvents).toHaveLength(2);
+    expect(provider.health().capabilities).toEqual(['calendar']);
   });
 
   it('MockWeatherProvider emits 22 Cloudy', () => {
@@ -47,14 +61,15 @@ describe('mock providers', () => {
     expect(new MockNetworkProvider().getInternetStatus(now)).toBe('online');
   });
 
-  it('MockDeviceProvider reports healthy vitals', () => {
-    const device = new MockDeviceProvider().getDeviceSnapshot(now);
+  it('MockDeviceProvider reports healthy vitals', async () => {
+    const deviceProvider = new MockDeviceProvider();
+    const device = deviceProvider.getDeviceSnapshot(now);
     expect(device.health).toBe('healthy');
     expect(device.batteryPercent).toBe(96);
     expect(device.memoryUsagePercent).toBeGreaterThan(0);
     expect(device.cpuLoadPercent).toBeGreaterThan(0);
 
-    const patch = new MockDeviceProvider().fetch(now);
+    const patch = await deviceProvider.refresh(now);
     expect(patch.currentTime).toBeTruthy();
     expect(patch.device).toEqual(device);
   });

@@ -1,3 +1,6 @@
+export { BaseProvider } from './BaseProvider.js';
+export type { BaseProviderOptions } from './BaseProvider.js';
+
 export { ContextAggregator, createContextAggregator } from './ContextAggregator.js';
 export type {
   AggregateOptions,
@@ -11,15 +14,23 @@ export type {
   ContextProvider,
   DeviceProvider,
   NetworkProvider,
+  Provider,
   ProviderPatch,
   ReminderProvider,
   WeatherProvider,
 } from './Provider.js';
 
 export {
+  createProviderRegistry,
+  ProviderRegistry,
+} from './ProviderRegistry.js';
+export type { ProviderRegistryOptions } from './ProviderRegistry.js';
+
+export {
   createInitialProviderHealth,
   resolveProviderMode,
   resolveProviderName,
+  resolveProviderType,
 } from './providerHealth.js';
 
 export {

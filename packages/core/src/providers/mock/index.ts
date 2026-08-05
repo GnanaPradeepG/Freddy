@@ -1,4 +1,4 @@
-import type { ContextProvider } from '../../context/Provider.js';
+import type { Provider } from '../../context/Provider.js';
 
 import { MockCalendarProvider, mockCalendarProvider } from './CalendarProvider.js';
 import { MockDeviceProvider, mockDeviceProvider } from './DeviceProvider.js';
@@ -10,8 +10,8 @@ import { MockNetworkProvider, mockNetworkProvider } from './NetworkProvider.js';
 import { MockReminderProvider, mockReminderProvider } from './ReminderProvider.js';
 import { MockWeatherProvider, mockWeatherProvider } from './WeatherProvider.js';
 
-/** Fresh mock provider bundle — swap any member for a real implementation later. */
-export function createMockProviders(): ContextProvider[] {
+/** Fresh mock-only provider bundle (includes MockCalendarProvider). */
+export function createMockProviders(): Provider[] {
   return [
     new MockCalendarProvider(),
     new MockReminderProvider(),
@@ -22,7 +22,7 @@ export function createMockProviders(): ContextProvider[] {
 }
 
 /** Shared singleton mocks for simple demos. */
-export const defaultMockProviders: ContextProvider[] = [
+export const defaultMockProviders: Provider[] = [
   mockCalendarProvider,
   mockReminderProvider,
   mockWeatherProvider,

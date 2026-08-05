@@ -1,17 +1,24 @@
 import type { Reminder } from '@jarvis/shared';
 
+import { BaseProvider } from '../../context/BaseProvider.js';
 import type { ProviderPatch, ReminderProvider } from '../../context/Provider.js';
 import { atLocalTime } from '../../time/formatTime.js';
 
 /** Mock reminders — local fixture only. */
-export class MockReminderProvider implements ReminderProvider {
-  readonly id = 'mock.reminders';
-  readonly name = 'Reminders Mock Provider';
-  readonly mode = 'mock' as const;
-  readonly pollIntervalMs = 60_000;
-
+export class MockReminderProvider extends BaseProvider implements ReminderProvider {
   private reminders: Reminder[] | null = null;
   private cleared = false;
+
+  constructor() {
+    super({
+      id: 'mock.reminders',
+      name: 'Reminders Mock Provider',
+      type: 'mock',
+      mode: 'mock',
+      capabilities: ['reminders'],
+      pollIntervalMs: 60_000,
+    });
+  }
 
   getReminders(now: Date): Reminder[] {
     if (this.cleared) {
@@ -50,7 +57,7 @@ export class MockReminderProvider implements ReminderProvider {
     this.reminders = null;
   }
 
-  fetch(now: Date): ProviderPatch {
+  protected readPatch(now: Date): ProviderPatch {
     return { reminders: this.getReminders(now) };
   }
 }

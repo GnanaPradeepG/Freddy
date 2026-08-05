@@ -1,17 +1,24 @@
 import type { CalendarEvent } from '@jarvis/shared';
 
+import { BaseProvider } from '../../context/BaseProvider.js';
 import type { CalendarProvider, ProviderPatch } from '../../context/Provider.js';
 import { atLocalTime } from '../../time/formatTime.js';
 
 /** Mock calendar — no Google/Microsoft connection. */
-export class MockCalendarProvider implements CalendarProvider {
-  readonly id = 'mock.calendar';
-  readonly name = 'Calendar Mock Provider';
-  readonly mode = 'mock' as const;
-  readonly pollIntervalMs = 60_000;
-
+export class MockCalendarProvider extends BaseProvider implements CalendarProvider {
   private events: CalendarEvent[] | null = null;
   private cleared = false;
+
+  constructor() {
+    super({
+      id: 'mock.calendar',
+      name: 'Calendar Mock Provider',
+      type: 'mock',
+      mode: 'mock',
+      capabilities: ['calendar'],
+      pollIntervalMs: 60_000,
+    });
+  }
 
   getUpcomingEvents(now: Date): CalendarEvent[] {
     if (this.cleared) {
@@ -62,7 +69,7 @@ export class MockCalendarProvider implements CalendarProvider {
     ]);
   }
 
-  fetch(now: Date): ProviderPatch {
+  protected readPatch(now: Date): ProviderPatch {
     return { upcomingEvents: this.getUpcomingEvents(now) };
   }
 

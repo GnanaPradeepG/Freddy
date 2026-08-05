@@ -1,5 +1,6 @@
 import type { DeviceInfo, ListeningState } from '@jarvis/shared';
 
+import { BaseProvider } from '../../context/BaseProvider.js';
 import type { DeviceProvider, ProviderPatch } from '../../context/Provider.js';
 import {
   formatCurrentDate,
@@ -16,12 +17,7 @@ export interface MockDeviceProviderOptions extends FormatTimeOptions {
 }
 
 /** Mock device vitals + clock — no sensors or voice stack. */
-export class MockDeviceProvider implements DeviceProvider {
-  readonly id = 'mock.device';
-  readonly name = 'Device Mock Provider';
-  readonly mode = 'mock' as const;
-  readonly pollIntervalMs = 15_000;
-
+export class MockDeviceProvider extends BaseProvider implements DeviceProvider {
   private readonly locale: string | undefined;
   private readonly format24h: boolean;
   private readonly showSeconds: boolean;
@@ -31,6 +27,15 @@ export class MockDeviceProvider implements DeviceProvider {
   private readonly cpuLoadPercent: number;
 
   constructor(options: MockDeviceProviderOptions = {}) {
+    super({
+      id: 'mock.device',
+      name: 'Device Mock Provider',
+      type: 'mock',
+      mode: 'mock',
+      capabilities: ['device'],
+      pollIntervalMs: 15_000,
+    });
+
     this.locale = options.locale;
     this.format24h = options.format24h ?? false;
     this.showSeconds = options.showSeconds ?? false;
@@ -65,7 +70,7 @@ export class MockDeviceProvider implements DeviceProvider {
     };
   }
 
-  fetch(now: Date): ProviderPatch {
+  protected readPatch(now: Date): ProviderPatch {
     const timeOptions = {
       format24h: this.format24h,
       showSeconds: this.showSeconds,

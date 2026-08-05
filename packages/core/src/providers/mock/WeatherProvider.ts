@@ -1,5 +1,6 @@
 import type { WeatherSnapshot } from '@jarvis/shared';
 
+import { BaseProvider } from '../../context/BaseProvider.js';
 import type { ProviderPatch, WeatherProvider } from '../../context/Provider.js';
 
 const WEATHER_FIXTURES: WeatherSnapshot[] = [
@@ -12,14 +13,20 @@ const WEATHER_FIXTURES: WeatherSnapshot[] = [
 ];
 
 /** Mock weather — no external API. */
-export class MockWeatherProvider implements WeatherProvider {
-  readonly id = 'mock.weather';
-  readonly name = 'Weather Mock Provider';
-  readonly mode = 'mock' as const;
-  readonly pollIntervalMs = 300_000;
-
+export class MockWeatherProvider extends BaseProvider implements WeatherProvider {
   private weather: WeatherSnapshot = { ...WEATHER_FIXTURES[0]! };
   private fixtureIndex = 0;
+
+  constructor() {
+    super({
+      id: 'mock.weather',
+      name: 'Weather Mock Provider',
+      type: 'mock',
+      mode: 'mock',
+      capabilities: ['weather'],
+      pollIntervalMs: 300_000,
+    });
+  }
 
   getWeather(_now: Date): WeatherSnapshot {
     return { ...this.weather };
@@ -43,7 +50,7 @@ export class MockWeatherProvider implements WeatherProvider {
     this.weather = { ...WEATHER_FIXTURES[0]! };
   }
 
-  fetch(now: Date): ProviderPatch {
+  protected readPatch(now: Date): ProviderPatch {
     return { weather: this.getWeather(now) };
   }
 }

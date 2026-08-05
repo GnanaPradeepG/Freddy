@@ -3,7 +3,11 @@ import type {
   DeviceInfo,
   InternetStatus,
   ListeningState,
+  ProviderCapability,
+  ProviderConnectionState,
+  ProviderHealth,
   ProviderMode,
+  ProviderType,
   Reminder,
   WeatherSnapshot,
 } from '@jarvis/shared';
@@ -24,23 +28,28 @@ export interface ProviderPatch {
 }
 
 /**
- * Base provider contract.
+ * Common provider contract for all integrations.
  *
  * Supports:
- * - **Pull** via `fetch` (polling / on-demand refresh)
+ * - **Lifecycle** via initialize / connect / disconnect / dispose
+ * - **Pull** via `refresh` (polling / on-demand)
  * - **Push** via optional `subscribe` (WebSockets, sensors, later)
+ * - **Diagnostics** via `health` + `capabilities`
  *
- * UI never imports providers — only ContextAggregator does.
+ * UI never imports providers — only ContextAggregator / ProviderRegistry do.
  */
-export interface ContextProvider {
+export interface Provider {
   /** Stable provider id, e.g. "mock.calendar", "google.calendar". */
   readonly id: string;
 
-  /** Human-readable diagnostics label. Defaults are derived from `id` when omitted. */
-  readonly name?: string;
+  /** Human-readable diagnostics label. */
+  readonly name: string;
 
-  /** Whether this adapter is fixture-backed or live. Defaults derived from `id`. */
-  readonly mode?: ProviderMode;
+  /** Integration family (google, mock, spotify, …). */
+  readonly type: ProviderType;
+
+  /** Whether this adapter is fixture-backed or live. */
+  readonly mode: ProviderMode;
 
   /**
    * Suggested poll interval in ms.
@@ -48,8 +57,26 @@ export interface ContextProvider {
    */
   readonly pollIntervalMs?: number;
 
+  /** Prepare internal state / clients. Idempotent. */
+  initialize(): void | Promise<void>;
+
+  /**
+   * Establish a session (OAuth token refresh, websocket open, etc.).
+   * Mock providers mark themselves connected without network I/O.
+   */
+  connect(): void | Promise<void>;
+
+  /** Tear down the active session without disposing the provider. */
+  disconnect(): void | Promise<void>;
+
   /** Pull a snapshot contribution for the given instant. */
-  fetch(now: Date): ProviderPatch | Promise<ProviderPatch>;
+  refresh(now?: Date): ProviderPatch | Promise<ProviderPatch>;
+
+  /** Current diagnostics snapshot. */
+  health(): ProviderHealth;
+
+  /** Release resources permanently. Provider must not be reused after dispose. */
+  dispose(): void | Promise<void>;
 
   /**
    * Optional push channel. Return an unsubscribe function.
@@ -57,30 +84,40 @@ export interface ContextProvider {
    */
   subscribe?(listener: (patch: ProviderPatch) => void): () => void;
 
-  /** Optional lifecycle when the aggregator starts. */
-  start?(): void | Promise<void>;
-
-  /** Optional lifecycle when the aggregator stops. */
-  stop?(): void | Promise<void>;
+  /** Declared domain capabilities this provider can contribute. */
+  capabilities(): readonly ProviderCapability[];
 }
 
+/**
+ * @deprecated Prefer {@link Provider}. Kept as a transitional alias.
+ */
+export type ContextProvider = Provider;
+
 /** Named specialty providers — convenience for typed mock/real adapters. */
-export interface CalendarProvider extends ContextProvider {
+export interface CalendarProvider extends Provider {
   getUpcomingEvents(now: Date): CalendarEvent[] | Promise<CalendarEvent[]>;
 }
 
-export interface ReminderProvider extends ContextProvider {
+export interface ReminderProvider extends Provider {
   getReminders(now: Date): Reminder[] | Promise<Reminder[]>;
 }
 
-export interface WeatherProvider extends ContextProvider {
+export interface WeatherProvider extends Provider {
   getWeather(now: Date): WeatherSnapshot | Promise<WeatherSnapshot>;
 }
 
-export interface NetworkProvider extends ContextProvider {
+export interface NetworkProvider extends Provider {
   getInternetStatus(now: Date): InternetStatus | Promise<InternetStatus>;
 }
 
-export interface DeviceProvider extends ContextProvider {
+export interface DeviceProvider extends Provider {
   getDeviceSnapshot(now: Date): DeviceInfo | Promise<DeviceInfo>;
 }
+
+export type {
+  ProviderCapability,
+  ProviderConnectionState,
+  ProviderHealth,
+  ProviderMode,
+  ProviderType,
+};

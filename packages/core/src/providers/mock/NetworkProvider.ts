@@ -1,36 +1,43 @@
 import type { InternetStatus } from '@jarvis/shared';
 
+import { BaseProvider } from '../../context/BaseProvider.js';
 import type { NetworkProvider, ProviderPatch } from '../../context/Provider.js';
 
 /** Mock network status — no real connectivity probe. */
-export class MockNetworkProvider implements NetworkProvider {
-  readonly id = 'mock.network';
-  readonly name = 'Network Provider';
-  readonly mode = 'mock' as const;
-  readonly pollIntervalMs = 30_000;
+export class MockNetworkProvider extends BaseProvider implements NetworkProvider {
+  private internetStatus: InternetStatus = 'online';
 
-  private status: InternetStatus = 'online';
+  constructor() {
+    super({
+      id: 'mock.network',
+      name: 'Network Provider',
+      type: 'mock',
+      mode: 'mock',
+      capabilities: ['network'],
+      pollIntervalMs: 30_000,
+    });
+  }
 
   getInternetStatus(_now: Date): InternetStatus {
-    return this.status;
+    return this.internetStatus;
   }
 
   /** Force network status (diagnostics only). */
   setInternetStatus(status: InternetStatus): void {
-    this.status = status;
+    this.internetStatus = status;
   }
 
   /** Convenience: flip to offline. */
   simulateOffline(): void {
-    this.status = 'offline';
+    this.internetStatus = 'offline';
   }
 
   /** Restore online. */
   simulateOnline(): void {
-    this.status = 'online';
+    this.internetStatus = 'online';
   }
 
-  fetch(now: Date): ProviderPatch {
+  protected readPatch(now: Date): ProviderPatch {
     return { internetStatus: this.getInternetStatus(now) };
   }
 }

@@ -1,16 +1,21 @@
 export {
+  BaseProvider,
   ContextAggregator,
   createContextAggregator,
   createEmptyWorkspaceContext,
   createInitialProviderHealth,
+  createProviderRegistry,
   finalizeWorkspaceContext,
+  ProviderRegistry,
   resolveProviderMode,
   resolveProviderName,
+  resolveProviderType,
 } from './context/index.js';
 export type {
   AggregateOptions,
   AmbientThemeId,
   AnimationIntensity,
+  BaseProviderOptions,
   CalendarEvent,
   CalendarProvider,
   ContextAggregatorOptions,
@@ -23,8 +28,10 @@ export type {
   ListeningState,
   NetworkProvider,
   PeriodOfDay,
+  Provider,
   ProviderHealthListener,
   ProviderPatch,
+  ProviderRegistryOptions,
   Reminder,
   ReminderProvider,
   WeatherProvider,
@@ -33,9 +40,13 @@ export type {
 } from './context/index.js';
 
 export {
+  createDefaultProviderRegistry,
+  createDefaultProviders,
   createMockDebugController,
   createMockProviders,
   defaultMockProviders,
+  GoogleCalendarProvider,
+  googleCalendarProvider,
   MockCalendarProvider,
   mockCalendarProvider,
   MockDebugController,

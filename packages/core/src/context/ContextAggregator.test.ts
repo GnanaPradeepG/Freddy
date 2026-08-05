@@ -1,18 +1,66 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { createDefaultProviders } from '../providers/createDefaultProviders.js';
 import { createMockProviders } from '../providers/mock/index.js';
-import type { ContextProvider, ProviderPatch } from './Provider.js';
+import { BaseProvider } from './BaseProvider.js';
+import type { ProviderPatch } from './Provider.js';
+import { createProviderRegistry } from './ProviderRegistry.js';
 import { ContextAggregator } from './ContextAggregator.js';
+
+class PushProvider extends BaseProvider {
+  private listener: ((patch: ProviderPatch) => void) | undefined;
+
+  constructor() {
+    super({
+      id: 'test.push',
+      name: 'Push Test',
+      type: 'custom',
+      mode: 'mock',
+      capabilities: ['network'],
+    });
+  }
+
+  protected readPatch(): ProviderPatch {
+    return { internetStatus: 'online' };
+  }
+
+  override subscribe(listener: (patch: ProviderPatch) => void): () => void {
+    this.listener = listener;
+    return () => {
+      this.listener = undefined;
+    };
+  }
+
+  push(patch: ProviderPatch): void {
+    this.listener?.(patch);
+  }
+}
+
+class FailingProvider extends BaseProvider {
+  constructor() {
+    super({
+      id: 'mock.broken',
+      name: 'Broken Mock Provider',
+      type: 'mock',
+      mode: 'mock',
+      capabilities: ['network'],
+    });
+  }
+
+  protected readPatch(): ProviderPatch {
+    throw new Error('provider boom');
+  }
+}
 
 describe('ContextAggregator', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it('merges all mock providers into WorkspaceContext', async () => {
+  it('merges registry providers into WorkspaceContext', async () => {
     const now = new Date('2026-08-05T08:15:00');
     const aggregator = new ContextAggregator({
-      providers: createMockProviders(),
+      registry: createProviderRegistry(createMockProviders()),
       now: () => now,
     });
 
@@ -38,8 +86,28 @@ describe('ContextAggregator', () => {
     expect(context.animationIntensity).toBe('normal');
   });
 
+  it('uses default providers including Google Calendar via registry', async () => {
+    const now = new Date('2026-08-05T08:15:00');
+    const aggregator = new ContextAggregator({
+      registry: createProviderRegistry(createDefaultProviders()),
+      now: () => now,
+    });
+
+    await aggregator.start();
+    expect(aggregator.getProviders().map((provider) => provider.id)).toContain(
+      'google.calendar',
+    );
+    expect(aggregator.getContext().upcomingEvents).toHaveLength(2);
+    expect(
+      aggregator.getProviderHealth().find((row) => row.id === 'google.calendar')?.type,
+    ).toBe('google');
+    aggregator.stop();
+  });
+
   it('allows listening override without touching providers', async () => {
-    const aggregator = new ContextAggregator({ providers: createMockProviders() });
+    const aggregator = new ContextAggregator({
+      providers: createMockProviders(),
+    });
     const context = await aggregator.aggregate({
       now: new Date('2026-08-05T08:15:00'),
       listeningState: 'listening',
@@ -66,19 +134,7 @@ describe('ContextAggregator', () => {
   });
 
   it('supports push updates via provider.subscribe', async () => {
-    let pushListener: ((patch: ProviderPatch) => void) | undefined;
-
-    const pushProvider: ContextProvider = {
-      id: 'test.push',
-      fetch: () => ({ internetStatus: 'online' }),
-      subscribe: (listener) => {
-        pushListener = listener;
-        return () => {
-          pushListener = undefined;
-        };
-      },
-    };
-
+    const pushProvider = new PushProvider();
     const aggregator = new ContextAggregator({
       providers: [...createMockProviders(), pushProvider],
       pollIntervalMs: 0,
@@ -87,7 +143,7 @@ describe('ContextAggregator', () => {
     await aggregator.start();
     expect(aggregator.getContext().internetStatus).toBe('online');
 
-    pushListener?.({ internetStatus: 'limited' });
+    pushProvider.push({ internetStatus: 'limited' });
 
     expect(aggregator.getContext().internetStatus).toBe('limited');
 
@@ -102,7 +158,7 @@ describe('ContextAggregator', () => {
     expect(Object.isFrozen(context)).toBe(true);
   });
 
-  it('tracks provider health and refresh timestamp', async () => {
+  it('tracks provider health and refresh timestamp via registry', async () => {
     const aggregator = new ContextAggregator({
       providers: createMockProviders(),
       now: () => new Date('2026-08-05T08:15:00'),
@@ -113,30 +169,26 @@ describe('ContextAggregator', () => {
       true,
     );
 
-    await aggregator.refresh();
+    await aggregator.start();
 
     expect(aggregator.getLastRefreshedAt()).toBeInstanceOf(Date);
     expect(aggregator.getProviders()).toHaveLength(5);
+    expect(aggregator.getRegistry().getAll()).toHaveLength(5);
 
     const health = aggregator.getProviderHealth();
     expect(health.map((row) => row.name)).toContain('Calendar Mock Provider');
     expect(health.every((row) => row.status === 'healthy')).toBe(true);
     expect(health.every((row) => row.mode === 'mock')).toBe(true);
-    expect(health.every((row) => typeof row.latency === 'number')).toBe(true);
+    expect(health.every((row) => row.connectionState === 'connected')).toBe(true);
+    expect(health.every((row) => typeof row.refreshDurationMs === 'number')).toBe(true);
+    expect(health.every((row) => row.capabilities.length > 0)).toBe(true);
+
+    aggregator.stop();
   });
 
-  it('marks a provider down when fetch throws without failing aggregation', async () => {
-    const failing: ContextProvider = {
-      id: 'mock.broken',
-      name: 'Broken Mock Provider',
-      mode: 'mock',
-      fetch: () => {
-        throw new Error('provider boom');
-      },
-    };
-
+  it('marks a provider down when refresh throws without failing aggregation', async () => {
     const aggregator = new ContextAggregator({
-      providers: [failing],
+      providers: [new FailingProvider()],
       now: () => new Date('2026-08-05T08:15:00'),
     });
 

@@ -1,8 +1,10 @@
 import {
   ContextAggregator,
+  createDefaultProviderRegistry,
   createEmptyWorkspaceContext,
-  createMockProviders,
-  type ContextProvider,
+  createProviderRegistry,
+  type Provider,
+  type ProviderRegistry,
 } from '@jarvis/core';
 import type { ListeningState, ProviderHealth, WorkspaceContext } from '@jarvis/shared';
 import {
@@ -24,7 +26,8 @@ const WorkspaceContextReact = createContext<WorkspaceContext | null>(null);
 export interface WorkspaceRuntime {
   context: WorkspaceContext;
   aggregator: ContextAggregator;
-  providers: readonly ContextProvider[];
+  registry: ProviderRegistry;
+  providers: readonly Provider[];
   providerHealth: readonly ProviderHealth[];
   lastRefreshedAt: Date | null;
   refresh: (listeningState?: ListeningState) => Promise<void>;
@@ -37,8 +40,16 @@ const WorkspaceRuntimeReact = createContext<WorkspaceRuntime | null>(null);
 
 export interface WorkspaceContextProviderProps {
   children: ReactNode;
-  /** Inject providers (defaults to mocks). Swap for real adapters later. */
-  providers?: ContextProvider[];
+  /**
+   * Inject a provider registry (preferred).
+   * Defaults to Google Calendar skeleton + mock adapters.
+   */
+  registry?: ProviderRegistry;
+  /**
+   * Convenience seed list when `registry` is omitted.
+   * @deprecated Prefer `registry`.
+   */
+  providers?: Provider[];
   /** Seed time for deterministic rendering. */
   initialDate?: Date;
   /** Disable placeholder listening cycle. */
@@ -53,15 +64,19 @@ export interface WorkspaceContextProviderProps {
  */
 export function WorkspaceContextProvider({
   children,
+  registry,
   providers,
   initialDate,
   simulateListening: simulateListeningProp = true,
   tickMs = CLOCK_TICK_MS,
 }: WorkspaceContextProviderProps) {
-  const providersRef = useRef(providers ?? createMockProviders());
+  const registryRef = useRef(
+    registry ??
+      (providers ? createProviderRegistry(providers) : createDefaultProviderRegistry()),
+  );
   const aggregator = useMemo(() => {
     const options = {
-      providers: providersRef.current,
+      registry: registryRef.current,
       pollIntervalMs: tickMs,
       initialContext: createEmptyWorkspaceContext(initialDate ?? new Date()),
       ...(initialDate ? { now: () => initialDate } : {}),
@@ -69,7 +84,6 @@ export function WorkspaceContextProvider({
 
     return new ContextAggregator(options);
   }, [initialDate, tickMs]);
-
   const [listeningPulse, setListeningPulse] = useState<ListeningState>('idle');
   const [simulateListening, setSimulateListening] = useState(simulateListeningProp);
   const [context, setContext] = useState<WorkspaceContext>(() => aggregator.getContext());
@@ -147,6 +161,7 @@ export function WorkspaceContextProvider({
     () => ({
       context,
       aggregator,
+      registry: aggregator.getRegistry(),
       providers: aggregator.getProviders(),
       providerHealth,
       lastRefreshedAt,

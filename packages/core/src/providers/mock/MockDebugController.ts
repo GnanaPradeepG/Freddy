@@ -1,6 +1,7 @@
 import type { ListeningState, PeriodOfDay } from '@jarvis/shared';
 
 import type { ContextAggregator } from '../../context/ContextAggregator.js';
+import { GoogleCalendarProvider } from '../google/GoogleCalendarProvider.js';
 
 import { MockCalendarProvider } from './CalendarProvider.js';
 import { MockDeviceProvider } from './DeviceProvider.js';
@@ -18,9 +19,11 @@ const PERIOD_HOURS: Record<PeriodOfDay, number> = {
   night: 23,
 };
 
+type CalendarFixtureProvider = MockCalendarProvider | GoogleCalendarProvider;
+
 /**
- * Development-only controls that mutate mock providers + aggregator clock.
- * Production adapters are ignored — actions no-op when mocks are absent.
+ * Development-only controls that mutate mock / fixture-backed providers + aggregator clock.
+ * Production adapters without fixture APIs are ignored — actions no-op when absent.
  */
 export class MockDebugController {
   private readonly aggregator: ContextAggregator;
@@ -108,8 +111,10 @@ export class MockDebugController {
     await this.aggregator.refresh();
   }
 
-  private calendar(): MockCalendarProvider | undefined {
-    return this.find(MockCalendarProvider);
+  private calendar(): CalendarFixtureProvider | undefined {
+    return (
+      this.find(MockCalendarProvider) ?? this.find(GoogleCalendarProvider)
+    );
   }
 
   private weather(): MockWeatherProvider | undefined {
@@ -139,7 +144,7 @@ export class MockDebugController {
   }
 }
 
-/** Create a debug controller bound to an aggregator's mock providers. */
+/** Create a debug controller bound to an aggregator's fixture-backed providers. */
 export function createMockDebugController(
   aggregator: ContextAggregator,
 ): MockDebugController {

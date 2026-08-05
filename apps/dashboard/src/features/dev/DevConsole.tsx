@@ -62,25 +62,66 @@ function formatTimestamp(value: Date | string | null | undefined): string {
   });
 }
 
-function formatLatency(latency: number | null): string {
-  if (latency === null) {
+function formatDuration(ms: number | null): string {
+  if (ms === null) {
     return '—';
   }
 
-  return `${latency} ms`;
+  return `${ms} ms`;
+}
+
+function connectionLabel(state: ProviderHealth['connectionState']): string {
+  switch (state) {
+    case 'connected':
+      return 'connected';
+    case 'connecting':
+      return 'connecting';
+    case 'error':
+      return 'error';
+    default:
+      return 'disconnected';
+  }
 }
 
 function ProviderRow({ health }: { health: ProviderHealth }) {
+  const capabilities =
+    health.capabilities.length > 0 ? health.capabilities.join(', ') : '—';
+
   return (
     <li className={styles.providerItem}>
       <div className={styles.providerMeta}>
         <span className={styles.providerName}>
           {statusEmoji(health.status)} {health.name}
         </span>
-        <span className={styles.providerDetail}>
-          {health.id} · {health.mode} · {formatLatency(health.latency)} ·{' '}
-          {formatTimestamp(health.lastUpdated)}
-        </span>
+        <div className={styles.providerGrid}>
+          <span className={styles.providerDetail}>
+            <span className={styles.providerKey}>Type</span> {health.type}
+          </span>
+          <span className={styles.providerDetail}>
+            <span className={styles.providerKey}>Mode</span> {health.mode}
+          </span>
+          <span className={styles.providerDetail}>
+            <span className={styles.providerKey}>Capabilities</span> {capabilities}
+          </span>
+          <span className={styles.providerDetail}>
+            <span className={styles.providerKey}>Health</span> {health.status}
+          </span>
+          <span className={styles.providerDetail}>
+            <span className={styles.providerKey}>Connection</span>{' '}
+            {connectionLabel(health.connectionState)}
+          </span>
+          <span className={styles.providerDetail}>
+            <span className={styles.providerKey}>Last Refresh</span>{' '}
+            {formatTimestamp(health.lastRefreshAt ?? health.lastUpdated)}
+          </span>
+          <span className={styles.providerDetail}>
+            <span className={styles.providerKey}>Refresh Duration</span>{' '}
+            {formatDuration(health.refreshDurationMs ?? health.latency)}
+          </span>
+          <span className={styles.providerDetail}>
+            <span className={styles.providerKey}>Id</span> {health.id}
+          </span>
+        </div>
         {health.error ? (
           <span className={styles.providerDetail}>{health.error}</span>
         ) : null}
@@ -242,7 +283,10 @@ export function DevConsole({ open, onClose }: DevConsoleProps) {
           </section>
 
           <section className={styles.section}>
-            <h3 className={styles.sectionTitle}>Provider Health</h3>
+            <h3 className={styles.sectionTitle}>Provider Lifecycle</h3>
+            <p className={styles.hint}>
+              Registry view — name, type, capabilities, health, refresh, connection.
+            </p>
             <ul className={styles.list}>
               {providerHealth.map((health) => (
                 <ProviderRow key={health.id} health={health} />

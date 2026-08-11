@@ -26,26 +26,26 @@ function formatClock(
     hour12: !format24h,
   });
 
-  const prettyDate = date.toLocaleDateString(locale, {
-    weekday: 'long',
-    month: 'long',
+  const weekday = date.toLocaleDateString(locale, { weekday: 'long' });
+  const dayMonth = date.toLocaleDateString(locale, {
     day: 'numeric',
+    month: 'long',
   });
 
-  return { time, date: prettyDate };
+  return { time, date: `${weekday} · ${dayMonth}` };
 }
 
 export function ClockWidget({ config, instanceId }: WorkspaceWidgetProps) {
   const { format24h = false, showSeconds = false, locale } = config as ClockConfig;
-  const { now, currentTime, currentDate } = useWorkspaceContext();
+  const { now, currentTime, compactDate } = useWorkspaceContext();
 
   const clock =
     format24h || showSeconds || locale
       ? formatClock(now, format24h, showSeconds, locale)
-      : { time: currentTime, date: currentDate };
+      : { time: currentTime, date: compactDate };
 
   return (
-    <AmbientEntrance delayMs={220}>
+    <AmbientEntrance delayMs={180}>
       <AmbientSurface
         align="start"
         padding="region"
@@ -55,7 +55,7 @@ export function ClockWidget({ config, instanceId }: WorkspaceWidgetProps) {
         <DisplayText as="time" family="data" size="display">
           {clock.time}
         </DisplayText>
-        <DisplayText className="mt-3" size="quiet" tone="secondary">
+        <DisplayText className="mt-2" size="body" tone="secondary">
           {clock.date}
         </DisplayText>
       </AmbientSurface>

@@ -3,6 +3,7 @@ import type { DeviceInfo, ListeningState } from '@jarvis/shared';
 import { BaseProvider } from '../../context/BaseProvider.js';
 import type { DeviceProvider, ProviderPatch } from '../../context/Provider.js';
 import {
+  formatCompactDate,
   formatCurrentDate,
   formatCurrentTime,
   type FormatTimeOptions,
@@ -82,6 +83,7 @@ export class MockDeviceProvider extends BaseProvider implements DeviceProvider {
     return {
       currentTime: formatCurrentTime(now, timeOptions),
       currentDate: formatCurrentDate(now, this.locale),
+      compactDate: formatCompactDate(now, this.locale),
       device: this.getDeviceSnapshot(now),
       listeningState: this.listeningState,
     };

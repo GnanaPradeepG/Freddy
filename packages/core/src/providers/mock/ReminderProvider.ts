@@ -38,6 +38,12 @@ export class MockReminderProvider extends BaseProvider implements ReminderProvid
         dueAt: atLocalTime(now, 16, 0),
         priority: 'high',
       },
+      {
+        id: 'mock-reminder-call',
+        title: 'Call pharmacy',
+        dueAt: atLocalTime(now, 14, 0),
+        priority: 'normal',
+      },
     ];
   }
 

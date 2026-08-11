@@ -5,7 +5,13 @@ export type AmbientPeriod = 'morning' | 'afternoon' | 'evening' | 'night';
 export type AmbientTheme = AmbientPeriod;
 
 /** Placeholder assistant listening state — no voice integration. */
-export type ListeningState = 'idle' | 'listening' | 'processing';
+export type ListeningState =
+  | 'idle'
+  | 'listening'
+  | 'hearing'
+  | 'thinking'
+  | 'responding'
+  | 'processing';
 
 /** Motion budget for ambient animations. */
 export type AnimationIntensity = 'minimal' | 'subtle' | 'normal' | 'elevated';

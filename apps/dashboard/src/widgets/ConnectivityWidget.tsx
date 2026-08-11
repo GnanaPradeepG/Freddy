@@ -1,0 +1,38 @@
+import { AmbientCluster, AmbientEntrance, AmbientSurface } from '@jarvis/ui';
+import type { WorkspaceWidgetProps } from '@jarvis/shared';
+
+import { useWorkspaceContext } from '../runtime';
+
+export function ConnectivityWidget({ instanceId }: WorkspaceWidgetProps) {
+  const { connectivity } = useWorkspaceContext();
+  const isOnline = connectivity.status === 'online';
+
+  return (
+    <AmbientEntrance delayMs={520}>
+      <AmbientSurface
+        align="start"
+        padding="region"
+        testId={`connectivity-widget-${instanceId}`}
+        variant="bare"
+      >
+        <AmbientCluster
+          align="start"
+          detail={
+            isOnline && connectivity.latencyMs != null
+              ? `${connectivity.latencyMs} ms`
+              : undefined
+          }
+          emphasis={isOnline ? 'highlight' : 'normal'}
+          label=" "
+          value={
+            isOnline
+              ? 'ONLINE'
+              : connectivity.status === 'limited'
+                ? 'LIMITED'
+                : 'OFFLINE'
+          }
+        />
+      </AmbientSurface>
+    </AmbientEntrance>
+  );
+}

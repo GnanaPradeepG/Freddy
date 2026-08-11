@@ -6,7 +6,7 @@ import {
 } from '../ambient/periodOfDay.js';
 import { deriveStatusMessage } from '../ambient/statusMessage.js';
 import { IntervalScheduler } from '../scheduler/IntervalScheduler.js';
-import { formatCurrentDate, formatCurrentTime } from '../time/formatTime.js';
+import { formatCurrentDate, formatCurrentTime, formatCompactDate } from '../time/formatTime.js';
 
 import type { Provider, ProviderPatch } from './Provider.js';
 import { createProviderRegistry, type ProviderRegistry } from './ProviderRegistry.js';
@@ -262,19 +262,49 @@ export class ContextAggregator {
     listeningOverride?: ListeningState,
   ): Omit<
     WorkspaceContext,
-    'periodOfDay' | 'theme' | 'animationIntensity' | 'statusMessage'
+    | 'periodOfDay'
+    | 'theme'
+    | 'animationIntensity'
+    | 'statusMessage'
+    | 'todaySummary'
+    | 'reminderSummary'
+    | 'smartSuggestion'
+    | 'compactDate'
   > &
     Partial<
-      Pick<WorkspaceContext, 'periodOfDay' | 'theme' | 'animationIntensity' | 'statusMessage'>
+      Pick<
+        WorkspaceContext,
+        | 'periodOfDay'
+        | 'theme'
+        | 'animationIntensity'
+        | 'statusMessage'
+        | 'todaySummary'
+        | 'reminderSummary'
+        | 'smartSuggestion'
+        | 'compactDate'
+      >
     > {
     let currentTime = formatCurrentTime(now);
     let currentDate = formatCurrentDate(now);
+    let compactDate = formatCompactDate(now);
+    let userName = this.context.userName;
     let weather = this.context.weather;
+    let room = this.context.room;
+    let connectivity = this.context.connectivity;
     let internetStatus = this.context.internetStatus;
     let device = this.context.device;
+    let deviceIdentity = this.context.deviceIdentity;
     let upcomingEvents = this.context.upcomingEvents;
     let reminders = this.context.reminders;
+    let reminderSummary = this.context.reminderSummary;
+    let tasks = this.context.tasks;
+    let todaySummary = this.context.todaySummary;
+    let smartSuggestion = this.context.smartSuggestion;
     let listeningState = this.context.listeningState;
+    let presence = this.context.presence;
+    let rotatingInfo = this.context.rotatingInfo;
+    let attentionMode = this.context.attentionMode;
+    let attentionFocus = this.context.attentionFocus;
 
     for (const patch of patches) {
       if (patch.currentTime !== undefined) {
@@ -283,8 +313,20 @@ export class ContextAggregator {
       if (patch.currentDate !== undefined) {
         currentDate = patch.currentDate;
       }
+      if (patch.compactDate !== undefined) {
+        compactDate = patch.compactDate;
+      }
+      if (patch.userName !== undefined) {
+        userName = patch.userName;
+      }
       if (patch.weather !== undefined) {
         weather = patch.weather;
+      }
+      if (patch.room !== undefined) {
+        room = patch.room;
+      }
+      if (patch.connectivity !== undefined) {
+        connectivity = patch.connectivity;
       }
       if (patch.internetStatus !== undefined) {
         internetStatus = patch.internetStatus;
@@ -292,14 +334,41 @@ export class ContextAggregator {
       if (patch.device !== undefined) {
         device = patch.device;
       }
+      if (patch.deviceIdentity !== undefined) {
+        deviceIdentity = patch.deviceIdentity;
+      }
       if (patch.upcomingEvents !== undefined) {
         upcomingEvents = patch.upcomingEvents;
       }
       if (patch.reminders !== undefined) {
         reminders = patch.reminders;
       }
+      if (patch.reminderSummary !== undefined) {
+        reminderSummary = patch.reminderSummary;
+      }
+      if (patch.tasks !== undefined) {
+        tasks = patch.tasks;
+      }
+      if (patch.todaySummary !== undefined) {
+        todaySummary = patch.todaySummary;
+      }
+      if (patch.smartSuggestion !== undefined) {
+        smartSuggestion = patch.smartSuggestion;
+      }
       if (patch.listeningState !== undefined) {
         listeningState = patch.listeningState;
+      }
+      if (patch.presence !== undefined) {
+        presence = patch.presence;
+      }
+      if (patch.rotatingInfo !== undefined) {
+        rotatingInfo = patch.rotatingInfo;
+      }
+      if (patch.attentionMode !== undefined) {
+        attentionMode = patch.attentionMode;
+      }
+      if (patch.attentionFocus !== undefined) {
+        attentionFocus = patch.attentionFocus;
       }
     }
 
@@ -313,13 +382,26 @@ export class ContextAggregator {
       now,
       currentTime,
       currentDate,
+      compactDate,
       periodOfDay,
+      ...(userName !== undefined ? { userName } : {}),
       weather,
+      room,
+      connectivity,
       internetStatus,
       device,
+      deviceIdentity,
       upcomingEvents,
       reminders,
+      reminderSummary,
+      tasks,
+      todaySummary,
+      smartSuggestion,
       listeningState,
+      presence,
+      rotatingInfo,
+      attentionMode,
+      ...(attentionFocus !== undefined ? { attentionFocus } : {}),
       theme: periodOfDay,
       animationIntensity: animationIntensityForPeriod(periodOfDay),
       statusMessage: deriveStatusMessage({ now, upcomingEvents, reminders }),
@@ -330,12 +412,25 @@ export class ContextAggregator {
     return {
       currentTime: context.currentTime,
       currentDate: context.currentDate,
+      compactDate: context.compactDate,
+      ...(context.userName !== undefined ? { userName: context.userName } : {}),
       weather: context.weather,
+      room: context.room,
+      connectivity: context.connectivity,
       internetStatus: context.internetStatus,
       device: context.device,
+      deviceIdentity: context.deviceIdentity,
       upcomingEvents: context.upcomingEvents,
       reminders: context.reminders,
+      reminderSummary: context.reminderSummary,
+      tasks: context.tasks,
+      todaySummary: context.todaySummary,
+      smartSuggestion: context.smartSuggestion,
       listeningState: context.listeningState,
+      presence: context.presence,
+      rotatingInfo: context.rotatingInfo,
+      attentionMode: context.attentionMode,
+      ...(context.attentionFocus !== undefined ? { attentionFocus: context.attentionFocus } : {}),
     };
   }
 

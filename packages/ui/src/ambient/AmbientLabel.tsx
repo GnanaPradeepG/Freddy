@@ -12,7 +12,7 @@ export function AmbientLabel({ children, className }: AmbientLabelProps) {
   return (
     <span
       className={cn(
-        'font-display text-ambient-tertiary text-[length:var(--type-label)] font-normal tracking-[0.28em] uppercase',
+        'font-display text-ambient-tertiary text-[length:var(--type-label)] font-normal tracking-[0.22em] uppercase',
         className,
       )}
     >

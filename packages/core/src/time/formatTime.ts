@@ -25,6 +25,17 @@ export function formatCurrentDate(now: Date, locale?: string): string {
   });
 }
 
+/** Compact date paired with the clock — e.g. "Wednesday · 12 August". */
+export function formatCompactDate(now: Date, locale?: string): string {
+  const weekday = now.toLocaleDateString(locale, { weekday: 'long' });
+  const dayMonth = now.toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'long',
+  });
+
+  return `${weekday} · ${dayMonth}`;
+}
+
 /** Short time label for status messages (e.g. "9:30 AM"). */
 export function formatEventTime(iso: string, locale?: string): string {
   return new Date(iso).toLocaleTimeString(locale, {

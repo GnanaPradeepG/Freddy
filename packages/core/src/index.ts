@@ -55,6 +55,8 @@ export {
   defaultMockProviders,
   GoogleCalendarProvider,
   googleCalendarProvider,
+  MockAmbientProvider,
+  mockAmbientProvider,
   MockCalendarProvider,
   mockCalendarProvider,
   MockDebugController,
@@ -71,9 +73,16 @@ export type { MockDeviceProviderOptions } from './providers/index.js';
 
 export {
   animationIntensityForPeriod,
+  deriveReminderSummary,
+  deriveSmartSuggestion,
   deriveStatusMessage,
+  deriveTodaySummary,
   detectPeriodOfDay,
+  formatEventDuration,
+  getNextEvent,
   PERIOD_BOUNDARIES,
+  voiceStateClusterLabel,
+  voiceStateLabel,
 } from './ambient/index.js';
 
 export { IntervalScheduler } from './scheduler/index.js';

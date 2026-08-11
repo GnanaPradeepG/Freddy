@@ -17,12 +17,12 @@ const toneDotClass: Record<StatusTone, string> = {
   muted: 'bg-white/15',
 };
 
-/** Single subtle status chip for the ambient status bar. */
+/** Single glanceable status chip — distance-readable typography. */
 export function StatusItem({ label, value, tone = 'idle', className }: StatusItemProps) {
   return (
     <div
       className={cn(
-        'font-display text-ambient-tertiary flex items-center gap-2 text-[0.7rem] tracking-[0.18em] uppercase',
+        'font-display text-ambient-tertiary flex items-center gap-2.5 text-[length:var(--type-label)] tracking-[0.16em] uppercase',
         className,
       )}
     >
@@ -32,7 +32,9 @@ export function StatusItem({ label, value, tone = 'idle', className }: StatusIte
       />
       <span>{label}</span>
       {value != null && value !== '' ? (
-        <span className="text-ambient-secondary font-data tracking-normal normal-case">{value}</span>
+        <span className="text-ambient-primary font-data text-[length:var(--type-quiet)] tracking-normal normal-case">
+          {value}
+        </span>
       ) : null}
     </div>
   );

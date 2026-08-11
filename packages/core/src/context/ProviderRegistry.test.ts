@@ -7,7 +7,7 @@ import { createProviderRegistry, ProviderRegistry } from './ProviderRegistry.js'
 describe('ProviderRegistry', () => {
   it('registers, lists, and looks up providers', () => {
     const registry = createProviderRegistry(createMockProviders());
-    expect(registry.getAll()).toHaveLength(5);
+    expect(registry.getAll()).toHaveLength(6);
     expect(registry.has('mock.calendar')).toBe(true);
     expect(registry.get('mock.weather')?.name).toBe('Weather Mock Provider');
   });
@@ -35,6 +35,6 @@ describe('ProviderRegistry', () => {
     const registry = createProviderRegistry(createMockProviders());
     expect(await registry.unregister('mock.network')).toBe(true);
     expect(registry.has('mock.network')).toBe(false);
-    expect(registry.getAll()).toHaveLength(4);
+    expect(registry.getAll()).toHaveLength(5);
   });
 });

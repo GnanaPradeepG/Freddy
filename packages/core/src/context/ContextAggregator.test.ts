@@ -71,8 +71,8 @@ describe('ContextAggregator', () => {
     expect(context.currentDate.length).toBeGreaterThan(0);
     expect(context.periodOfDay).toBe('morning');
     expect(context.theme).toBe('morning');
-    expect(context.weather.temperature).toBe('22°');
-    expect(context.weather.condition).toBe('Cloudy');
+    expect(context.weather.temperature).toBe('24°');
+    expect(context.weather.condition).toBe('Partly Cloudy');
     expect(context.upcomingEvents.map((event) => event.title)).toEqual([
       'Design Review',
       'Client Meeting',
@@ -172,8 +172,8 @@ describe('ContextAggregator', () => {
     await aggregator.start();
 
     expect(aggregator.getLastRefreshedAt()).toBeInstanceOf(Date);
-    expect(aggregator.getProviders()).toHaveLength(5);
-    expect(aggregator.getRegistry().getAll()).toHaveLength(5);
+    expect(aggregator.getProviders()).toHaveLength(6);
+    expect(aggregator.getRegistry().getAll()).toHaveLength(6);
 
     const health = aggregator.getProviderHealth();
     expect(health.map((row) => row.name)).toContain('Calendar Mock Provider');

@@ -1,5 +1,6 @@
 export {
   atLocalTime,
+  formatCompactDate,
   formatCurrentDate,
   formatCurrentTime,
   formatEventTime,

@@ -15,12 +15,16 @@ interface GreetingConfig {
 
 export function GreetingWidget({ config, instanceId }: WorkspaceWidgetProps) {
   const { name } = config as GreetingConfig;
-  const { periodOfDay } = useWorkspaceContext();
+  const context = useWorkspaceContext();
+  const { periodOfDay } = context;
   const { isTransitioning } = useAmbientState();
 
   const baseGreeting = greetingForPeriod(periodOfDay);
+  const displayName = name ?? context.userName;
   const message =
-    name && !baseGreeting.includes(name) ? `${baseGreeting}, ${name}` : baseGreeting;
+    displayName && !baseGreeting.includes(displayName)
+      ? `${baseGreeting}, ${displayName}`
+      : baseGreeting;
 
   return (
     <AmbientEntrance delayMs={80}>

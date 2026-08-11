@@ -70,7 +70,7 @@
   --type-title: clamp(1.75rem, 4.5vw, 2.75rem);
   --type-body: clamp(1.05rem, 2.2vw, 1.35rem);
   --type-quiet: clamp(0.95rem, 1.8vw, 1.15rem);
-  --type-label: 0.7rem;
+  --type-label: clamp(0.8rem, 1.7vw, 1rem);
   --animation-duration-multiplier: 1;
   --animation-entrance-duration: 900ms;
   --animation-max-concurrent: 8;

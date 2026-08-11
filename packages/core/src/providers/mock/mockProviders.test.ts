@@ -11,15 +11,16 @@ import { MockWeatherProvider } from './WeatherProvider.js';
 describe('mock providers', () => {
   const now = new Date('2026-08-05T08:15:00');
 
-  it('createMockProviders returns five swappable adapters', () => {
+  it('createMockProviders returns six swappable adapters', () => {
     const providers = createMockProviders();
-    expect(providers).toHaveLength(5);
+    expect(providers).toHaveLength(6);
     expect(providers.map((provider) => provider.id)).toEqual([
       'mock.calendar',
       'mock.reminders',
       'mock.weather',
       'mock.network',
       'mock.device',
+      'mock.ambient',
     ]);
     expect(providers.every((provider) => provider.capabilities().length > 0)).toBe(true);
   });
@@ -32,6 +33,7 @@ describe('mock providers', () => {
       'mock.weather',
       'mock.network',
       'mock.device',
+      'mock.ambient',
     ]);
   });
 
@@ -46,10 +48,10 @@ describe('mock providers', () => {
     expect(provider.health().capabilities).toEqual(['calendar']);
   });
 
-  it('MockWeatherProvider emits 22 Cloudy', () => {
+  it('MockWeatherProvider emits 24° Partly Cloudy', () => {
     const weather = new MockWeatherProvider().getWeather(now);
-    expect(weather.temperature).toBe('22°');
-    expect(weather.condition).toBe('Cloudy');
+    expect(weather.temperature).toBe('24°');
+    expect(weather.condition).toBe('Partly Cloudy');
   });
 
   it('MockReminderProvider emits Submit Expense Report', () => {

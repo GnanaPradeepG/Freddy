@@ -2,6 +2,7 @@ import type { Provider } from '../context/Provider.js';
 import { createProviderRegistry, type ProviderRegistry } from '../context/ProviderRegistry.js';
 
 import { GoogleCalendarProvider } from './google/GoogleCalendarProvider.js';
+import { MockAmbientProvider } from './mock/AmbientProvider.js';
 import { MockDeviceProvider } from './mock/DeviceProvider.js';
 import { MockNetworkProvider } from './mock/NetworkProvider.js';
 import { MockReminderProvider } from './mock/ReminderProvider.js';
@@ -18,6 +19,7 @@ export function createDefaultProviders(): Provider[] {
     new MockWeatherProvider(),
     new MockNetworkProvider(),
     new MockDeviceProvider(),
+    new MockAmbientProvider(),
   ];
 }
 

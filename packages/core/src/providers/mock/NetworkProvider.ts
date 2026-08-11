@@ -6,6 +6,7 @@ import type { NetworkProvider, ProviderPatch } from '../../context/Provider.js';
 /** Mock network status — no real connectivity probe. */
 export class MockNetworkProvider extends BaseProvider implements NetworkProvider {
   private internetStatus: InternetStatus = 'online';
+  private latencyMs = 24;
 
   constructor() {
     super({
@@ -40,7 +41,15 @@ export class MockNetworkProvider extends BaseProvider implements NetworkProvider
   }
 
   protected readPatch(now: Date): ProviderPatch {
-    return { internetStatus: this.getInternetStatus(now) };
+    const status = this.getInternetStatus(now);
+
+    return {
+      internetStatus: status,
+      connectivity:
+        status === 'online'
+          ? { status, latencyMs: this.latencyMs }
+          : { status },
+    };
   }
 }
 

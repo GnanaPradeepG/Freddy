@@ -1,5 +1,6 @@
 import type { Provider } from '../../context/Provider.js';
 
+import { MockAmbientProvider, mockAmbientProvider } from './AmbientProvider.js';
 import { MockCalendarProvider, mockCalendarProvider } from './CalendarProvider.js';
 import { MockDeviceProvider, mockDeviceProvider } from './DeviceProvider.js';
 import {
@@ -18,6 +19,7 @@ export function createMockProviders(): Provider[] {
     new MockWeatherProvider(),
     new MockNetworkProvider(),
     new MockDeviceProvider(),
+    new MockAmbientProvider(),
   ];
 }
 
@@ -28,10 +30,13 @@ export const defaultMockProviders: Provider[] = [
   mockWeatherProvider,
   mockNetworkProvider,
   mockDeviceProvider,
+  mockAmbientProvider,
 ];
 
 export {
   createMockDebugController,
+  MockAmbientProvider,
+  mockAmbientProvider,
   MockCalendarProvider,
   mockCalendarProvider,
   MockDebugController,

@@ -7,6 +7,8 @@ export {
   createMockDebugController,
   createMockProviders,
   defaultMockProviders,
+  MockAmbientProvider,
+  mockAmbientProvider,
   MockCalendarProvider,
   mockCalendarProvider,
   MockDebugController,

@@ -1,16 +1,18 @@
 import { Workspace, WorkspaceProfileProvider, WorkspaceRenderer } from '@jarvis/ui';
 
-import { defaultWorkspaceFrame } from '@/workspace/defaultWorkspaceFrame';
+import { useAdaptiveWorkspaceFrame } from '@/workspace/useAdaptiveWorkspaceFrame';
 import { widgetRegistry } from '@/widgets/WidgetRegistry';
 
 export function HomePage() {
+  const frame = useAdaptiveWorkspaceFrame();
+
   return (
     <Workspace>
       <WorkspaceProfileProvider
-        deviceProfile={defaultWorkspaceFrame.deviceProfile}
-        reducedMotion={defaultWorkspaceFrame.animations.global.reducedMotion}
+        deviceProfile={frame.deviceProfile}
+        reducedMotion={frame.animations.global.reducedMotion}
       >
-        <WorkspaceRenderer frame={defaultWorkspaceFrame} registry={widgetRegistry} />
+        <WorkspaceRenderer frame={frame} registry={widgetRegistry} />
       </WorkspaceProfileProvider>
     </Workspace>
   );

@@ -1,15 +1,25 @@
 import type {
+  AttentionFocus,
   CalendarEvent,
+  ConnectivityInfo,
+  DeviceIdentity,
   DeviceInfo,
   InternetStatus,
   ListeningState,
+  PresenceState,
   ProviderCapability,
   ProviderConnectionState,
   ProviderHealth,
   ProviderMode,
   ProviderType,
   Reminder,
+  ReminderSummary,
+  RoomEnvironment,
+  RotatingInfoItem,
+  Task,
+  TodaySummary,
   WeatherSnapshot,
+  WorkspaceAttentionMode,
 } from '@jarvis/shared';
 
 /**
@@ -19,12 +29,25 @@ import type {
 export interface ProviderPatch {
   currentTime?: string;
   currentDate?: string;
+  compactDate?: string;
+  userName?: string;
   weather?: WeatherSnapshot;
+  room?: RoomEnvironment;
+  connectivity?: ConnectivityInfo;
   internetStatus?: InternetStatus;
   device?: DeviceInfo;
+  deviceIdentity?: DeviceIdentity;
   upcomingEvents?: CalendarEvent[];
   reminders?: Reminder[];
+  reminderSummary?: ReminderSummary;
+  tasks?: Task[];
+  todaySummary?: TodaySummary;
+  smartSuggestion?: string;
   listeningState?: ListeningState;
+  presence?: PresenceState;
+  rotatingInfo?: RotatingInfoItem[];
+  attentionMode?: WorkspaceAttentionMode;
+  attentionFocus?: AttentionFocus;
 }
 
 /**

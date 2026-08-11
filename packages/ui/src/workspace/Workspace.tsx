@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { useAmbientState } from '../ambient-state/AmbientStateProvider.js';
 import { cn } from '../lib/utils.js';
+import { AdaptiveWorkspaceStage } from './AdaptiveWorkspaceStage.js';
 
 export interface WorkspaceProps {
   children: ReactNode;
@@ -10,8 +11,7 @@ export interface WorkspaceProps {
 
 /**
  * Ambient canvas for generated workspace frames.
- * Portrait-first stage (1080×1920 target) centered on any viewport.
- * Atmosphere colors transition via Ambient State Engine CSS variables.
+ * Stage geometry adapts to viewport profile — portrait kiosk vs landscape desktop.
  */
 export function Workspace({ children, className }: WorkspaceProps) {
   const { cssVars } = useAmbientState();
@@ -47,16 +47,7 @@ export function Workspace({ children, className }: WorkspaceProps) {
         }}
       />
 
-      {/* Portrait stage — 9:16, capped at 1080×1920 */}
-      <div
-        className={cn(
-          'relative z-10 overflow-hidden',
-          'h-[min(100dvh,1920px)] w-[min(100vw,calc(100dvh*9/16),1080px)]',
-        )}
-        data-testid="workspace-stage"
-      >
-        {children}
-      </div>
+      <AdaptiveWorkspaceStage>{children}</AdaptiveWorkspaceStage>
     </main>
   );
 }

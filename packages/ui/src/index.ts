@@ -1,18 +1,21 @@
 export { cn } from './lib/utils.js';
 
 export {
+  AmbientCluster,
   AmbientEntrance,
   AmbientLabel,
   AmbientSurface,
   BreathingPresence,
   DisplayText,
   ListeningIndicator,
+  StatBlock,
   StatusBar,
   StatusItem,
   StatusMessage,
 } from './ambient/index.js';
 
 export type {
+  AmbientClusterProps,
   AmbientEntranceProps,
   AmbientLabelProps,
   AmbientSurfaceProps,

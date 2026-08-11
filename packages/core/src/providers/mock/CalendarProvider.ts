@@ -81,8 +81,10 @@ export class MockCalendarProvider extends BaseProvider implements CalendarProvid
         id: 'mock-event-design',
         title: 'Design Review',
         startsAt: atLocalTime(now, 9, 30),
-        endsAt: atLocalTime(now, 10, 30),
-        location: 'Main room',
+        endsAt: atLocalTime(now, 10, 15),
+        location: 'Microsoft Teams',
+        platform: 'Microsoft Teams',
+        durationLabel: '45 min',
       },
       {
         id: 'mock-event-client',

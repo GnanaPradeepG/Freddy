@@ -17,8 +17,10 @@ export interface ListeningIndicatorProps {
 function toneForListening(listening: ListeningState): StatusTone {
   switch (listening) {
     case 'listening':
-      return 'active';
+    case 'hearing':
+    case 'thinking':
     case 'processing':
+    case 'responding':
       return 'active';
     case 'idle':
       return 'idle';

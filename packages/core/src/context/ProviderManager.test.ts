@@ -80,7 +80,7 @@ describe('ProviderManager', () => {
       capabilities: ['weather'],
     });
     expect(weather?.lastSync).toBeTruthy();
-    expect(manager.list()).toHaveLength(5);
+    expect(manager.list()).toHaveLength(6);
 
     aggregator.stop();
     manager.dispose();

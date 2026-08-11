@@ -37,8 +37,13 @@ export function listeningLabel(state: ListeningState): string {
     case 'idle':
       return 'Idle';
     case 'listening':
-      return 'Listening';
+      return "I'm listening";
+    case 'hearing':
+      return 'Hearing';
+    case 'thinking':
     case 'processing':
-      return 'Processing';
+      return 'Thinking';
+    case 'responding':
+      return 'Responding';
   }
 }

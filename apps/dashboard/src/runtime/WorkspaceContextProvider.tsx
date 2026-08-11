@@ -158,11 +158,15 @@ export function WorkspaceContextProvider({
         setListeningPulse('listening');
 
         activeTimeout = window.setTimeout(() => {
-          setListeningPulse('processing');
+          setListeningPulse('thinking');
 
           window.setTimeout(() => {
-            setListeningPulse('idle');
-            scheduleCycle();
+            setListeningPulse('responding');
+
+            window.setTimeout(() => {
+              setListeningPulse('idle');
+              scheduleCycle();
+            }, 600);
           }, 800);
         }, LISTENING_ACTIVE_MS);
       }, LISTENING_CYCLE_MS);

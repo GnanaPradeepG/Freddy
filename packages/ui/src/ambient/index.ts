@@ -1,3 +1,6 @@
+export { AmbientCluster } from './AmbientCluster.js';
+export type { AmbientClusterProps } from './AmbientCluster.js';
+
 export { AmbientEntrance } from './AmbientEntrance.js';
 export type { AmbientEntranceProps } from './AmbientEntrance.js';
 
@@ -12,6 +15,9 @@ export type { BreathingPresenceProps } from './BreathingPresence.js';
 
 export { DisplayText } from './DisplayText.js';
 export type { DisplayTextProps } from './DisplayText.js';
+
+export { StatBlock } from './StatBlock.js';
+export type { StatBlockProps } from './StatBlock.js';
 
 export { StatusBar } from './StatusBar.js';
 export type { StatusBarProps } from './StatusBar.js';

@@ -4,7 +4,7 @@ import { BaseProvider } from '../../context/BaseProvider.js';
 import type { ProviderPatch, WeatherProvider } from '../../context/Provider.js';
 
 const WEATHER_FIXTURES: WeatherSnapshot[] = [
-  { temperature: '22°', condition: 'Cloudy', location: 'Local' },
+  { temperature: '24°', condition: 'Partly Cloudy', location: 'Outdoor' },
   { temperature: '18°', condition: 'Rain', location: 'Local' },
   { temperature: '27°', condition: 'Sunny', location: 'Local' },
   { temperature: '14°', condition: 'Windy', location: 'Local' },

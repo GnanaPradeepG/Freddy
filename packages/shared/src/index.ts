@@ -31,6 +31,8 @@ export type {
   DeviceIdentity,
   DeviceInfo,
   DeviceProfileId,
+  DisplayIntent,
+  DisplayTier,
   InternetStatus,
   ListeningState,
   PeriodOfDay,
@@ -62,5 +64,9 @@ export type {
   WorkspaceProfileId,
   WorkspaceWidgetProps,
   WidgetRegistry,
+} from './workspace/index.js';
+export {
+  DEFAULT_CAROUSEL_PRIMARY_INTERVAL_MS,
+  DISPLAY_INTENTS,
 } from './workspace/index.js';
 export { boundsToStyle, getRenderableWidgets, toWidgetProps } from './workspace/index.js';

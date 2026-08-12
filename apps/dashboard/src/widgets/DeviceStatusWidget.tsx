@@ -17,8 +17,10 @@ export function DeviceStatusWidget({ instanceId }: WorkspaceWidgetProps) {
       >
         <AmbientCluster
           detail={deviceIdentity.platform}
+          emphasis="normal"
           label={deviceIdentity.name}
           value={deviceHealthLabel(device.health)}
+          valueSize="quiet"
         />
       </AmbientSurface>
     </AmbientEntrance>

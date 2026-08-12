@@ -27,7 +27,12 @@ export function PresenceWidget({ instanceId }: WorkspaceWidgetProps) {
         testId={`presence-widget-${instanceId}`}
         variant="bare"
       >
-        <AmbientCluster label="Presence" value={presenceLabel(presence)} />
+        <AmbientCluster
+          emphasis="normal"
+          label="Presence"
+          value={presenceLabel(presence)}
+          valueSize="quiet"
+        />
       </AmbientSurface>
     </AmbientEntrance>
   );

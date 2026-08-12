@@ -1,19 +1,15 @@
-import { Workspace, WorkspaceProfileProvider, WorkspaceRenderer } from '@jarvis/ui';
+import { AmbientLayout, CommandLayout } from '@/layouts';
+import { useDashboardPreferences } from '@/shared/stores/dashboard-preferences';
 
-import { useAdaptiveWorkspaceFrame } from '@/workspace/useAdaptiveWorkspaceFrame';
-import { widgetRegistry } from '@/widgets/WidgetRegistry';
-
+/**
+ * Dashboard home — switches presentation layouts over the same WorkspaceContext.
+ */
 export function HomePage() {
-  const frame = useAdaptiveWorkspaceFrame();
+  const layoutId = useDashboardPreferences((state) => state.layoutId);
 
-  return (
-    <Workspace>
-      <WorkspaceProfileProvider
-        deviceProfile={frame.deviceProfile}
-        reducedMotion={frame.animations.global.reducedMotion}
-      >
-        <WorkspaceRenderer frame={frame} registry={widgetRegistry} />
-      </WorkspaceProfileProvider>
-    </Workspace>
-  );
+  if (layoutId === 'command') {
+    return <CommandLayout />;
+  }
+
+  return <AmbientLayout />;
 }

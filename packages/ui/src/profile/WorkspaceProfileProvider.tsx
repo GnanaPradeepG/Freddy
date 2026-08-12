@@ -6,12 +6,12 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import type { DeviceProfileId, ViewportMetrics, WorkspaceProfile } from '@jarvis/shared';
+import type { DeviceProfileId, DisplayIntent, ViewportMetrics, WorkspaceProfile } from '@jarvis/shared';
 
 import { cn } from '../lib/utils.js';
 import { DEFAULT_WORKSPACE_PROFILE_ID, getWorkspaceProfile } from './profiles.js';
 import { profileToCssVars } from './profileTokens.js';
-import { resolveWorkspaceProfile } from './resolveProfile.js';
+import { resolveWorkspaceProfile, type ReadabilityPreview } from './resolveProfile.js';
 
 const SSR_VIEWPORT: ViewportMetrics = { width: 1080, height: 1920 };
 
@@ -57,6 +57,10 @@ export interface WorkspaceProfileProviderProps {
   deviceProfile?: DeviceProfileId;
   /** Engine reduced-motion flag from WorkspaceFrame.animations.global. */
   reducedMotion?: boolean;
+  /** Presentation intent for typography and spacing hierarchy. */
+  displayIntent?: DisplayIntent;
+  /** Dev-only readability preview preset. */
+  readabilityPreview?: ReadabilityPreview;
   className?: string;
 }
 
@@ -68,6 +72,8 @@ export function WorkspaceProfileProvider({
   children,
   deviceProfile,
   reducedMotion = false,
+  displayIntent,
+  readabilityPreview = 'normal',
   className,
 }: WorkspaceProfileProviderProps) {
   const viewport = useViewportMetrics();
@@ -76,14 +82,19 @@ export function WorkspaceProfileProvider({
     const options: Parameters<typeof resolveWorkspaceProfile>[0] = {
       viewport,
       reducedMotion,
+      readabilityPreview,
     };
 
     if (deviceProfile !== undefined) {
       options.deviceProfile = deviceProfile;
     }
 
+    if (displayIntent !== undefined) {
+      options.displayIntent = displayIntent;
+    }
+
     return resolveWorkspaceProfile(options);
-  }, [viewport, deviceProfile, reducedMotion]);
+  }, [viewport, deviceProfile, reducedMotion, displayIntent, readabilityPreview]);
 
   const value = useMemo<WorkspaceProfileContextValue>(
     () => ({
@@ -100,6 +111,8 @@ export function WorkspaceProfileProvider({
         className={cn('h-full w-full', className)}
         data-workspace-profile={profile.id}
         data-workspace-density={profile.density}
+        data-display-intent={displayIntent ?? undefined}
+        data-readability-preview={readabilityPreview}
         style={value.cssVars}
       >
         {children}

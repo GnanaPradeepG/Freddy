@@ -22,15 +22,16 @@ export function ConnectivityWidget({ instanceId }: WorkspaceWidgetProps) {
               ? `${connectivity.latencyMs} ms`
               : undefined
           }
-          emphasis={isOnline ? 'highlight' : 'normal'}
-          label=" "
+          emphasis="normal"
+          label="Internet"
           value={
             isOnline
-              ? 'ONLINE'
+              ? 'Online'
               : connectivity.status === 'limited'
-                ? 'LIMITED'
-                : 'OFFLINE'
+                ? 'Limited'
+                : 'Offline'
           }
+          valueSize="quiet"
         />
       </AmbientSurface>
     </AmbientEntrance>

@@ -56,4 +56,14 @@ describe('resolveWorkspaceProfile', () => {
     expect(profile.animation.entranceDurationMs).toBe(150);
     expect(profile.animation.enableSprings).toBe(false);
   });
+
+  it('applies wall display intent typography overrides', () => {
+    const profile = resolveWorkspaceProfile({
+      viewport: { width: 1080, height: 1920 },
+      displayIntent: 'wall',
+    });
+
+    expect(profile.density).toBe('spacious');
+    expect(profile.typography.display).toContain('24rem');
+  });
 });

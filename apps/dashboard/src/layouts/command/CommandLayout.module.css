@@ -1,0 +1,502 @@
+/**
+ * Command layout presentation tokens.
+ * Dense ambient display — restrained accents, thin borders, glanceable hierarchy.
+ */
+
+.root {
+  --cmd-border: rgba(255, 255, 255, 0.08);
+  --cmd-surface: rgba(255, 255, 255, 0.025);
+  --cmd-calendar: #a855f7;
+  --cmd-outdoor: #3b82f6;
+  --cmd-room: #10b981;
+  --cmd-tasks: #f59e0b;
+  --cmd-reminders: #f43f5e;
+  --cmd-projects: #3b82f6;
+  --cmd-online: #3b82f6;
+  --cmd-listening: #a855f7;
+  --cmd-presence: #10b981;
+  --cmd-device: #f59e0b;
+  --cmd-context: #10b981;
+  --cmd-muted: rgba(248, 246, 242, 0.45);
+  --cmd-dim: rgba(248, 246, 242, 0.28);
+  --cmd-radius: 10px;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.8cqh, 1.35rem);
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: clamp(1rem, 3.5cqw, 2.25rem) clamp(1rem, 4cqw, 2.75rem)
+    clamp(0.75rem, 2cqh, 1.25rem);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  -webkit-overflow-scrolling: touch;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: clamp(1rem, 3cqw, 2.5rem);
+  flex-shrink: 0;
+}
+
+.greetingBlock {
+  min-width: 0;
+  padding-top: clamp(0.25rem, 1cqh, 0.75rem);
+}
+
+.greeting {
+  margin: 0;
+  font-size: clamp(1.35rem, min(4.2cqw, 3.4cqh), 2.35rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.greetingName {
+  font-weight: 600;
+}
+
+.clockBlock {
+  text-align: right;
+  min-width: 0;
+}
+
+.timeRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.35em;
+  line-height: 0.9;
+}
+
+.time {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: clamp(3.5rem, min(14cqw, 16cqh), 7.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.period {
+  margin-top: 0.28em;
+  font-family: var(--font-data);
+  font-size: clamp(0.95rem, min(2.8cqw, 3.2cqh), 1.65rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.dateLine {
+  margin: clamp(0.35rem, 1cqh, 0.65rem) 0 0;
+  font-size: clamp(1rem, min(2.8cqw, 2.4cqh), 1.55rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: rgba(248, 246, 242, 0.78);
+}
+
+.weekLine {
+  margin: 0.2rem 0 0;
+  font-size: clamp(0.75rem, min(1.8cqw, 1.6cqh), 0.95rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--cmd-dim);
+}
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.75rem, 2cqw, 1.15rem);
+  min-width: 0;
+  padding: clamp(0.85rem, 2cqh, 1.15rem) clamp(1rem, 2.5cqw, 1.35rem);
+  border: 1px solid var(--cmd-border);
+  border-radius: var(--cmd-radius);
+  background: var(--cmd-surface);
+}
+
+.cardIcon {
+  flex-shrink: 0;
+  font-size: clamp(1.15rem, 2.4cqw, 1.45rem);
+  margin-top: 0.15rem;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.sectionLabel {
+  margin: 0;
+  font-size: clamp(0.65rem, min(1.5cqw, 1.3cqh), 0.78rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: clamp(1.15rem, min(3cqw, 2.6cqh), 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.cardMeta {
+  margin: 0;
+  font-size: clamp(0.8rem, min(2cqw, 1.8cqh), 1rem);
+  color: var(--cmd-muted);
+  line-height: 1.35;
+}
+
+.metaAccent {
+  color: inherit;
+  font-weight: 500;
+}
+
+.envGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(0.65rem, 1.5cqw, 1rem);
+  flex-shrink: 0;
+}
+
+.envCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: clamp(0.9rem, 2cqh, 1.25rem) clamp(1rem, 2.4cqw, 1.35rem);
+  border: 1px solid var(--cmd-border);
+  border-radius: var(--cmd-radius);
+  background: var(--cmd-surface);
+}
+
+.envHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.envValue {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-data);
+  font-size: clamp(2rem, min(7cqw, 7cqh), 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.envDetail {
+  margin: 0.15rem 0 0;
+  font-size: clamp(0.8rem, min(2cqw, 1.7cqh), 1rem);
+  color: var(--cmd-muted);
+}
+
+.todayGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(0.65rem, 1.5cqw, 1rem);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.65rem, 1.5cqh, 0.95rem);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(0.9rem, 2cqh, 1.2rem) clamp(1rem, 2.4cqw, 1.3rem);
+  border: 1px solid var(--cmd-border);
+  border-radius: var(--cmd-radius);
+  background: var(--cmd-surface);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.taskList {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.55rem, 1.4cqh, 0.85rem);
+  min-height: 0;
+  overflow: hidden;
+  flex: 1;
+}
+
+.taskRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.taskMarker {
+  color: var(--cmd-tasks);
+  font-size: 0.95em;
+  line-height: 1;
+}
+
+.taskTitle {
+  margin: 0;
+  font-size: clamp(0.9rem, min(2.2cqw, 1.9cqh), 1.1rem);
+  color: rgba(248, 246, 242, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.taskTime {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: clamp(0.75rem, min(1.8cqw, 1.6cqh), 0.9rem);
+  color: var(--cmd-tasks);
+  white-space: nowrap;
+}
+
+.addTask {
+  appearance: none;
+  margin-top: auto;
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: default;
+  font: inherit;
+  font-size: clamp(0.8rem, min(1.9cqw, 1.6cqh), 0.95rem);
+  color: var(--cmd-tasks);
+  opacity: 0.85;
+}
+
+.statStack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.85rem, 2.2cqh, 1.4rem);
+  justify-content: center;
+  flex: 1;
+}
+
+.statBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.statValue {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: clamp(1.85rem, min(5.5cqw, 5.5cqh), 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #fff;
+}
+
+.statLabel {
+  margin: 0;
+  font-size: clamp(0.8rem, min(1.9cqw, 1.7cqh), 0.95rem);
+  color: var(--cmd-muted);
+}
+
+.contextStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.5rem;
+  flex-shrink: 0;
+  padding: clamp(0.35rem, 1cqh, 0.55rem) 0.15rem;
+}
+
+.contextItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  color: var(--cmd-context);
+  font-size: clamp(0.85rem, min(2.1cqw, 1.8cqh), 1.05rem);
+}
+
+.contextItem span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusBar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: clamp(0.35rem, 1cqh, 0.65rem);
+  border-top: 1px solid var(--cmd-border);
+}
+
+.statusItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: clamp(0.55rem, 1.4cqh, 0.85rem) clamp(0.35rem, 1.2cqw, 0.85rem);
+}
+
+.statusItem + .statusItem {
+  border-left: 1px solid var(--cmd-border);
+}
+
+.statusCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.statusLabel {
+  margin: 0;
+  font-size: clamp(0.6rem, min(1.35cqw, 1.2cqh), 0.72rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.statusValue {
+  margin: 0;
+  font-size: clamp(0.75rem, min(1.8cqw, 1.55cqh), 0.95rem);
+  color: rgba(248, 246, 242, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusDetail {
+  margin: 0;
+  font-size: clamp(0.65rem, min(1.5cqw, 1.3cqh), 0.8rem);
+  color: var(--cmd-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.attention {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: hsl(230 18% 5% / 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.attentionInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 36rem;
+  text-align: center;
+}
+
+/* Portrait / vertical: stack primary blocks naturally */
+@media (max-aspect-ratio: 4/5) {
+  .header {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .clockBlock {
+    text-align: left;
+  }
+
+  .timeRow {
+    justify-content: flex-start;
+  }
+
+  .todayGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statusBar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .statusItem:nth-child(odd) {
+    border-left: none;
+  }
+
+  .statusItem:nth-child(3),
+  .statusItem:nth-child(4) {
+    border-top: 1px solid var(--cmd-border);
+  }
+
+  .statusItem:nth-child(4) {
+    border-left: 1px solid var(--cmd-border);
+  }
+}
+
+/* Narrow phones / foldables */
+@media (max-width: 640px) {
+  .root {
+    gap: 0.7rem;
+    padding: 0.9rem 0.9rem 0.7rem;
+  }
+
+  .envGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .todayGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .contextStrip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .statusBar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .taskTitle {
+    white-space: normal;
+  }
+}
+
+/* Compact secondary status on very short viewports */
+@media (max-height: 700px) {
+  .statusDetail {
+    display: none;
+  }
+
+  .envValue {
+    font-size: clamp(1.6rem, 6cqh, 2.4rem);
+  }
+
+  .time {
+    font-size: clamp(2.75rem, 12cqh, 5rem);
+  }
+}

@@ -30,7 +30,7 @@ export function GreetingWidget({ config, instanceId }: WorkspaceWidgetProps) {
     <AmbientEntrance delayMs={80}>
       <AmbientSurface
         align="start"
-        padding="region"
+        padding="none"
         testId={`greeting-widget-${instanceId}`}
         variant="bare"
       >
@@ -39,6 +39,7 @@ export function GreetingWidget({ config, instanceId }: WorkspaceWidgetProps) {
           {...(isTransitioning
             ? { className: 'opacity-80 transition-opacity duration-700' }
             : {})}
+          className="max-w-full text-[length:min(var(--type-hero),max(7cqw,6cqh))]"
           size="hero"
         >
           {message}

@@ -8,8 +8,12 @@ import {
 import { greetingForPeriod } from '@jarvis/ui';
 import { useMemo, useState } from 'react';
 
+import { LayoutSelector } from '@/layouts';
+import { DisplayIntentControls } from '@/layouts/DisplayIntentControls';
 import { useWorkspaceRuntime } from '@/runtime';
-import { defaultWorkspaceFrame } from '@/workspace/defaultWorkspaceFrame';
+import { useResolvedDisplayIntent } from '@/shared/display/useResolvedDisplayIntent';
+import { useDashboardPreferences } from '@/shared/stores/dashboard-preferences';
+import { useAdaptiveWorkspaceFrame } from '@/workspace/useAdaptiveWorkspaceFrame';
 
 import styles from './DevConsole.module.css';
 
@@ -250,16 +254,19 @@ export function DevConsole({ open, onClose }: DevConsoleProps) {
     aggregator,
   } = runtime;
 
+  const layoutId = useDashboardPreferences((state) => state.layoutId);
+  const { displayIntent, carouselEnabled, carouselIntervalMs } = useResolvedDisplayIntent();
+  const frame = useAdaptiveWorkspaceFrame(displayIntent);
   const debug = useMemo(() => createMockDebugController(aggregator), [aggregator]);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const widgetCount = useMemo(
-    () => getRenderableWidgets(defaultWorkspaceFrame).length,
-    [],
+    () => getRenderableWidgets(frame).length,
+    [frame],
   );
 
   const greeting = greetingForPeriod(context.periodOfDay);
-  const profileLabel = defaultWorkspaceFrame.deviceProfile;
+  const profileLabel = frame.deviceProfile;
 
   const run = async (action: () => Promise<unknown>) => {
     setSimulateListening(false);
@@ -300,6 +307,42 @@ export function DevConsole({ open, onClose }: DevConsoleProps) {
         </header>
 
         <div className={styles.body}>
+          <section className={styles.section}>
+            <h3 className={styles.sectionTitle}>Display Profile</h3>
+            <p className={styles.hint}>
+              Presentation intent drives typography hierarchy and wall carousel
+              behavior. Auto resolves from viewport and device hints.
+            </p>
+            <DisplayIntentControls />
+            <div className={styles.rows}>
+              <div className={styles.row}>
+                <span className={styles.label}>Effective Intent</span>
+                <span className={styles.value}>{displayIntent}</span>
+              </div>
+              <div className={styles.row}>
+                <span className={styles.label}>Carousel</span>
+                <span className={styles.value}>
+                  {carouselEnabled ? `on · ${Math.round(carouselIntervalMs / 1000)}s primary` : 'off'}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section className={styles.section}>
+            <h3 className={styles.sectionTitle}>Dashboard Layout</h3>
+            <p className={styles.hint}>
+              Presentation only — both layouts share WorkspaceContext. Preference
+              persists locally.
+            </p>
+            <LayoutSelector />
+            <div className={styles.rows}>
+              <div className={styles.row}>
+                <span className={styles.label}>Active Layout</span>
+                <span className={styles.value}>{layoutId}</span>
+              </div>
+            </div>
+          </section>
+
           <section className={styles.section}>
             <h3 className={styles.sectionTitle}>Workspace Context</h3>
             <div className={styles.rows}>

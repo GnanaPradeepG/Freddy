@@ -6,8 +6,14 @@ export {
 
 export { detectWorkspaceProfile, deviceProfileHint, resolveTabletHint } from './detectProfile.js';
 
+export {
+  detectDisplayIntent,
+  resolveDisplayIntent,
+} from './displayIntent.js';
+export type { DisplayIntentSetting, ResolveDisplayIntentOptions } from './displayIntent.js';
+
 export { resolveWorkspaceProfile } from './resolveProfile.js';
-export type { ResolveProfileOptions } from './resolveProfile.js';
+export type { ReadabilityPreview, ResolveProfileOptions } from './resolveProfile.js';
 
 export { profileToCssVars } from './profileTokens.js';
 

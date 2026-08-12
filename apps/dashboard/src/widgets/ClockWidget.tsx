@@ -35,6 +35,20 @@ function formatClock(
   return { time, date: `${weekday} · ${dayMonth}` };
 }
 
+/** Split "2:56 am" into the glanceable numeric anchor and a smaller period suffix. */
+function splitDisplayTime(time: string): { main: string; period?: string } {
+  const trimmed = time.trim();
+  const match = trimmed.match(/^(.+?)\s+(am|pm)$/iu);
+  if (!match?.[1] || !match[2]) {
+    return { main: trimmed };
+  }
+
+  return {
+    main: match[1].trim(),
+    period: match[2].toLowerCase(),
+  };
+}
+
 export function ClockWidget({ config, instanceId }: WorkspaceWidgetProps) {
   const { format24h = false, showSeconds = false, locale } = config as ClockConfig;
   const { now, currentTime, compactDate } = useWorkspaceContext();
@@ -44,20 +58,46 @@ export function ClockWidget({ config, instanceId }: WorkspaceWidgetProps) {
       ? formatClock(now, format24h, showSeconds, locale)
       : { time: currentTime, date: compactDate };
 
+  const { main, period } = splitDisplayTime(clock.time);
+
   return (
     <AmbientEntrance delayMs={180}>
       <AmbientSurface
         align="start"
-        padding="region"
+        padding="none"
         testId={`clock-widget-${instanceId}`}
         variant="bare"
       >
-        <DisplayText as="time" family="data" size="display">
-          {clock.time}
-        </DisplayText>
-        <DisplayText className="mt-2" size="body" tone="secondary">
-          {clock.date}
-        </DisplayText>
+        <div className="flex max-w-full flex-col gap-[clamp(1.25rem,3.5vh,2.75rem)]">
+          <div className="flex max-w-full flex-wrap items-baseline gap-x-[0.2em]">
+            <DisplayText
+              as="time"
+              className="max-w-full leading-[0.88] tracking-[-0.04em] text-[length:min(var(--type-display),max(14cqw,12cqh))]"
+              family="data"
+              size="display"
+            >
+              {main}
+            </DisplayText>
+            {period ? (
+              <DisplayText
+                as="span"
+                className="pb-[0.12em] text-[length:min(var(--type-title),max(6cqw,5cqh))]"
+                family="data"
+                size="title"
+                tone="secondary"
+              >
+                {period}
+              </DisplayText>
+            ) : null}
+          </div>
+          <DisplayText
+            className="max-w-full text-pretty tracking-[-0.02em] text-[length:min(var(--type-title),max(8cqw,7cqh))]"
+            size="title"
+            tone="primary"
+          >
+            {clock.date}
+          </DisplayText>
+        </div>
       </AmbientSurface>
     </AmbientEntrance>
   );

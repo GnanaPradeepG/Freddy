@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../lib/utils.js';
 
-const ambientSurfaceVariants = cva('h-full w-full', {
+const ambientSurfaceVariants = cva('h-full w-full min-w-0 @container/widget', {
   variants: {
     variant: {
       bare: 'bg-transparent',
@@ -52,6 +52,7 @@ export function AmbientSurface({
     <div
       className={cn(ambientSurfaceVariants({ variant, padding, align }), className)}
       data-testid={testId}
+      style={{ containerType: 'size' }}
     >
       {children}
     </div>

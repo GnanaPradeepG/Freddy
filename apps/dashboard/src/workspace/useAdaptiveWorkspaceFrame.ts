@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
-import type { WorkspaceFrame } from '@jarvis/shared';
+import type { DisplayIntent, WorkspaceFrame } from '@jarvis/shared';
 import { detectWorkspaceProfile } from '@jarvis/ui';
 
 import { generateAdaptiveWorkspaceFrame } from './adaptiveWorkspaceFrame.js';
@@ -28,8 +28,8 @@ function getViewportSnapshot() {
   return cachedViewport;
 }
 
-/** Reactive WorkspaceFrame driven by viewport profile detection. */
-export function useAdaptiveWorkspaceFrame(): WorkspaceFrame {
+/** Reactive WorkspaceFrame driven by viewport profile and display intent. */
+export function useAdaptiveWorkspaceFrame(displayIntent: DisplayIntent): WorkspaceFrame {
   const viewport = useSyncExternalStore(
     subscribeViewport,
     getViewportSnapshot,
@@ -38,6 +38,6 @@ export function useAdaptiveWorkspaceFrame(): WorkspaceFrame {
 
   return useMemo(() => {
     const profileId = detectWorkspaceProfile(viewport);
-    return generateAdaptiveWorkspaceFrame(profileId);
-  }, [viewport.width, viewport.height]);
+    return generateAdaptiveWorkspaceFrame(profileId, displayIntent);
+  }, [viewport.width, viewport.height, displayIntent]);
 }

@@ -1,5 +1,5 @@
 export { AmbientCluster } from './AmbientCluster.js';
-export type { AmbientClusterProps } from './AmbientCluster.js';
+export type { AmbientClusterProps, AmbientClusterValueSize } from './AmbientCluster.js';
 
 export { AmbientEntrance } from './AmbientEntrance.js';
 export type { AmbientEntranceProps } from './AmbientEntrance.js';

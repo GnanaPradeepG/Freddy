@@ -4,6 +4,7 @@ import type { WidgetRegistry, WorkspaceFrame, WorkspaceWidgetProps } from '@jarv
 import { boundsToStyle, getRenderableWidgets, toWidgetProps } from '@jarvis/shared';
 
 import { cn } from '../lib/utils.js';
+import { getWidgetDisplayTier } from './displayTiers.js';
 
 export type ReactWidgetComponent = ComponentType<WorkspaceWidgetProps>;
 
@@ -40,7 +41,9 @@ export function WorkspaceRenderer({ frame, registry, className }: WorkspaceRende
             className={cn(
               'absolute',
               widget.visibility === 'collapsed' && 'opacity-50',
+              getWidgetDisplayTier(widget) === 3 && 'opacity-80',
             )}
+            data-display-tier={getWidgetDisplayTier(widget) ?? undefined}
             data-instance-id={widget.instanceId}
             data-widget-type={widget.widgetTypeId}
             data-emphasis={widget.emphasis}

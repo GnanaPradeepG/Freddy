@@ -25,15 +25,16 @@ describe('mock providers', () => {
     expect(providers.every((provider) => provider.capabilities().length > 0)).toBe(true);
   });
 
-  it('createDefaultProviders wires Google Calendar instead of mock calendar', () => {
+  it('createDefaultProviders wires live weather and network adapters', () => {
     const providers = createDefaultProviders();
     expect(providers.map((provider) => provider.id)).toEqual([
       'google.calendar',
       'mock.reminders',
-      'mock.weather',
-      'mock.network',
+      'openmeteo.weather',
+      'network.probe',
       'mock.device',
       'mock.ambient',
+      'live.feed',
     ]);
   });
 

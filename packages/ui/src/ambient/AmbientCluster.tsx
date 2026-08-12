@@ -5,12 +5,16 @@ import { cn } from '../lib/utils.js';
 import { AmbientLabel } from './AmbientLabel.js';
 import { DisplayText } from './DisplayText.js';
 
+export type AmbientClusterValueSize = 'display' | 'title' | 'body' | 'quiet';
+
 export interface AmbientClusterProps {
   label: string;
   value: ReactNode;
   detail?: ReactNode;
   align?: 'start' | 'center' | 'end';
   emphasis?: 'normal' | 'highlight';
+  /** Value typography — use quiet/body for secondary status, title for glanceable content. */
+  valueSize?: AmbientClusterValueSize;
   className?: string;
   testId?: string;
 }
@@ -24,6 +28,7 @@ export function AmbientCluster({
   detail,
   align = 'start',
   emphasis = 'normal',
+  valueSize = 'title',
   className,
   testId,
 }: AmbientClusterProps) {
@@ -36,20 +41,23 @@ export function AmbientCluster({
 
   return (
     <div
-      className={cn('flex flex-col gap-2', alignClass, className)}
+      className={cn('flex min-w-0 flex-col gap-2', alignClass, className)}
       data-testid={testId}
     >
       <AmbientLabel>{label}</AmbientLabel>
       <DisplayText
         as="div"
-        {...(emphasis === 'highlight' ? { className: 'text-ambient-primary' } : {})}
-        size="title"
+        className={cn(
+          'max-w-full text-pretty break-words',
+          emphasis === 'highlight' && 'text-ambient-primary',
+        )}
+        size={valueSize}
         tone={emphasis === 'highlight' ? 'primary' : 'secondary'}
       >
         {value}
       </DisplayText>
       {detail != null && detail !== '' ? (
-        <DisplayText as="div" size="body" tone="secondary">
+        <DisplayText as="div" className="max-w-full text-pretty" size="body" tone="secondary">
           {detail}
         </DisplayText>
       ) : null}

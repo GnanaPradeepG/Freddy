@@ -66,9 +66,14 @@ export function AdaptiveWorkspaceStage({
 
   return (
     <div
-      className={cn('relative z-10 overflow-hidden', stageClassForProfile(profileId), className)}
+      className={cn(
+        'relative z-10 overflow-hidden @container/stage',
+        stageClassForProfile(profileId),
+        className,
+      )}
       data-testid="workspace-stage"
       data-workspace-stage-profile={profileId}
+      style={{ containerType: 'size' }}
     >
       {children}
     </div>

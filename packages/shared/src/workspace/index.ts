@@ -27,6 +27,12 @@ export type {
   WorkspaceProfileId,
 } from './WorkspaceProfile.js';
 
+export type { DisplayIntent, DisplayTier } from './DisplayIntent.js';
+export {
+  DEFAULT_CAROUSEL_PRIMARY_INTERVAL_MS,
+  DISPLAY_INTENTS,
+} from './DisplayIntent.js';
+
 export type { WorkspaceWidgetProps } from './WorkspaceWidget.js';
 
 export type {

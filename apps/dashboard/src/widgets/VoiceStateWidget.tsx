@@ -20,6 +20,7 @@ export function VoiceStateWidget({ instanceId }: WorkspaceWidgetProps) {
           emphasis={isActive ? 'highlight' : 'normal'}
           label={voiceStateClusterLabel(listeningState)}
           value={voiceStateLabel(listeningState)}
+          valueSize="quiet"
         />
       </AmbientSurface>
     </AmbientEntrance>

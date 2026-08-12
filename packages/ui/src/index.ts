@@ -16,6 +16,7 @@ export {
 
 export type {
   AmbientClusterProps,
+  AmbientClusterValueSize,
   AmbientEntranceProps,
   AmbientLabelProps,
   AmbientSurfaceProps,
@@ -58,12 +59,19 @@ export type {
   WorkspaceRendererProps,
 } from './workspace/WorkspaceRenderer.js';
 
+export { AmbientCarouselRenderer } from './workspace/AmbientCarouselRenderer.js';
+export type { AmbientCarouselRendererProps } from './workspace/AmbientCarouselRenderer.js';
+
+export { getWidgetDisplayTier, WIDGET_DISPLAY_TIERS } from './workspace/displayTiers.js';
+
 export {
   DEFAULT_WORKSPACE_PROFILE_ID,
   WORKSPACE_PROFILES,
   WorkspaceProfileProvider,
   detectWorkspaceProfile,
   deviceProfileHint,
+  detectDisplayIntent,
+  resolveDisplayIntent,
   getWorkspaceProfile,
   profileToCssVars,
   resolveTabletHint,
@@ -71,10 +79,13 @@ export {
 } from './profile/index.js';
 
 export type {
+  ReadabilityPreview,
   ResolveProfileOptions,
   WorkspaceProfileContextValue,
   WorkspaceProfileProviderProps,
 } from './profile/index.js';
+
+export type { DisplayIntentSetting, ResolveDisplayIntentOptions } from './profile/index.js';
 
 export {
   useAdaptiveSpacing,

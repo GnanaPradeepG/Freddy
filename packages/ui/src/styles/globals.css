@@ -65,12 +65,13 @@
   --spacing-region-y: clamp(0.75rem, 2vh, 1.5rem);
   --spacing-gap: 1.25rem;
   --spacing-status-gap: 1.25rem;
-  --type-hero: clamp(2.75rem, 8vw, 5.5rem);
-  --type-display: clamp(3.5rem, 12vw, 7.5rem);
-  --type-title: clamp(1.75rem, 4.5vw, 2.75rem);
-  --type-body: clamp(1.05rem, 2.2vw, 1.35rem);
-  --type-quiet: clamp(0.95rem, 1.8vw, 1.15rem);
-  --type-label: clamp(0.8rem, 1.7vw, 1rem);
+  /* Fallback clamps — profile tokens override via @container/stage */
+  --type-hero: clamp(3rem, max(8cqw, 5.5cqh), 7rem);
+  --type-display: clamp(7rem, max(22cqw, 20cqh), 22rem);
+  --type-title: clamp(2.5rem, max(6cqw, 5.5cqh), 4.25rem);
+  --type-body: clamp(1.15rem, max(2.6cqw, 2.2cqh), 1.5rem);
+  --type-quiet: clamp(1rem, max(2.1cqw, 1.8cqh), 1.25rem);
+  --type-label: clamp(0.75rem, max(1.6cqw, 1.4cqh), 0.95rem);
   --animation-duration-multiplier: 1;
   --animation-entrance-duration: 900ms;
   --animation-max-concurrent: 8;

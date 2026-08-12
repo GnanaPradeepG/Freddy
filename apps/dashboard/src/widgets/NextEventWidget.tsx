@@ -22,7 +22,7 @@ export function NextEventWidget({ instanceId }: WorkspaceWidgetProps) {
       <AmbientEntrance delayMs={280}>
         <AmbientSurface
           align="start"
-          padding="region"
+          padding="none"
           testId={`next-event-widget-${instanceId}`}
           variant="bare"
         >
@@ -30,6 +30,7 @@ export function NextEventWidget({ instanceId }: WorkspaceWidgetProps) {
             detail="Your schedule is clear."
             label="Next"
             value="Nothing upcoming"
+            valueSize="title"
           />
         </AmbientSurface>
       </AmbientEntrance>
@@ -39,25 +40,27 @@ export function NextEventWidget({ instanceId }: WorkspaceWidgetProps) {
   const startTime = formatEventTime(nextEvent.startsAt);
   const duration = formatEventDuration(nextEvent);
   const where = nextEvent.platform ?? nextEvent.location;
-  const detail = [where, duration].filter(Boolean).join(' · ');
+  const meta = [where, duration].filter(Boolean).join(' · ');
 
   return (
     <AmbientEntrance delayMs={280}>
       <AmbientSurface
         align="start"
-        padding="region"
+        className="!h-auto !min-h-0"
+        padding="none"
         testId={`next-event-widget-${instanceId}`}
         variant="bare"
       >
         <AmbientCluster
+          className="gap-[clamp(0.5rem,1.5vh,1rem)]"
           detail={
-            <span className="flex flex-col gap-1">
-              <DisplayText as="span" family="data" size="title" tone="primary">
+            <span className="flex flex-col gap-[clamp(0.35rem,1vh,0.75rem)]">
+              <DisplayText as="span" family="data" size="body" tone="primary">
                 {startTime}
               </DisplayText>
-              {detail ? (
-                <DisplayText as="span" size="body" tone="secondary">
-                  {detail}
+              {meta ? (
+                <DisplayText as="span" size="quiet" tone="secondary">
+                  {meta}
                 </DisplayText>
               ) : null}
             </span>
@@ -65,6 +68,7 @@ export function NextEventWidget({ instanceId }: WorkspaceWidgetProps) {
           emphasis="highlight"
           label="Next"
           value={nextEvent.title}
+          valueSize="title"
         />
       </AmbientSurface>
     </AmbientEntrance>
